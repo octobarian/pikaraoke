@@ -262,6 +262,7 @@ def test_preference_manager_defaults_exist():
     """Test that DEFAULTS dictionary contains all expected preferences."""
     expected_keys = {
         "hide_url",
+        "hide_qr_code",
         "hide_notifications",
         "high_quality",
         "splash_delay",
@@ -270,20 +271,39 @@ def test_preference_manager_defaults_exist():
         "complete_transcode_before_play",
         "buffer_size",
         "hide_overlay",
+        "keep_awake",
         "screensaver_timeout",
         "disable_bg_music",
         "bg_music_volume",
         "disable_bg_video",
+        "enable_phone_video",
+        "max_phone_watchers",
         "disable_score",
+        "autoplay",
         "limit_user_songs_by",
         "enable_fair_queue",
         "cdg_pixel_scaling",
+        "require_singer_password",
         "avsync",
+        "cdg_background",
         "browse_results_per_page",
         "low_score_phrases",
         "mid_score_phrases",
         "high_score_phrases",
         "show_splash_clock",
+        "hide_session_name",
+        "hide_logo",
+        "splash_scale",
+        "mic_settings",
+        "enable_title_tidy",
+        "enable_folder_browsing",
+        "metadata_provider",
+        "itunes_search_country",
+        "suggestion_name_order",
+        "enable_autorename_downloads",
+        "backup_path",
+        "backup_on_startup",
+        "keep_backups",
     }
 
     assert set(PreferenceManager.DEFAULTS.keys()) == expected_keys
@@ -305,6 +325,8 @@ def test_preference_manager_defaults_types():
     assert isinstance(defaults["disable_score"], bool)
     assert isinstance(defaults["enable_fair_queue"], bool)
     assert isinstance(defaults["cdg_pixel_scaling"], bool)
+    # Autoplay is the one playback toggle that defaults on.
+    assert defaults["autoplay"] is True
 
     # Integer preferences
     assert isinstance(defaults["splash_delay"], int)
@@ -312,15 +334,20 @@ def test_preference_manager_defaults_types():
     assert isinstance(defaults["screensaver_timeout"], int)
     assert isinstance(defaults["limit_user_songs_by"], int)
     assert isinstance(defaults["avsync"], (int, float))
+    assert isinstance(defaults["keep_backups"], int)
+    assert defaults["backup_on_startup"] is True
 
     # Float preferences
     assert isinstance(defaults["volume"], float)
     assert isinstance(defaults["bg_music_volume"], float)
+    assert isinstance(defaults["splash_scale"], float)
 
     # String preferences
     assert isinstance(defaults["low_score_phrases"], str)
     assert isinstance(defaults["mid_score_phrases"], str)
     assert isinstance(defaults["high_score_phrases"], str)
+    assert isinstance(defaults["itunes_search_country"], str)
+    assert isinstance(defaults["backup_path"], str)
 
 
 def test_preference_manager_get_or_default_returns_default(temp_config_file):

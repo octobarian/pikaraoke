@@ -7,7 +7,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from pikaraoke.lib.preference_manager import PreferenceManager
-from pikaraoke.lib.stream_manager import PlaybackResult, StreamManager, enqueue_output
+from pikaraoke.lib.stream_manager import (
+    PlaybackResult,
+    StreamManager,
+    enqueue_output,
+    feed_stdin,
+)
 
 
 @pytest.fixture
@@ -316,6 +321,24 @@ class TestStreamManagerCheckHlsBuffer:
         assert result is False
 
 
+class TestFeedStdin:
+    """Tests for the feed_stdin function."""
+
+    def test_writes_data_then_closes(self):
+        process = MagicMock()
+
+        feed_stdin(process, b"cdg stream")
+
+        process.stdin.write.assert_called_once_with(b"cdg stream")
+        process.stdin.close.assert_called_once()
+
+    def test_tolerates_ffmpeg_killed_mid_write(self):
+        process = MagicMock()
+        process.stdin.write.side_effect = BrokenPipeError
+
+        feed_stdin(process, b"cdg stream")
+
+
 class TestStreamManagerTranscodeFile:
     """Tests for StreamManager._transcode_file method."""
 
@@ -326,6 +349,7 @@ class TestStreamManagerTranscodeFile:
         mock_fr.output_file = "/tmp/12345.mp4"
         mock_fr.duration = 180
         mock_fr.tmp_dir = "/tmp"
+        mock_fr.cdg_stream = None
         mock_fr.get_current_stream_size.return_value = 500000
         return mock_fr
 
@@ -352,6 +376,21 @@ class TestStreamManagerTranscodeFile:
         assert is_complete is True
         mock_build_cmd.assert_called_once()
         mock_cmd.run_async.assert_called_once_with(pipe_stderr=True, pipe_stdin=True)
+
+    @patch("pikaraoke.lib.stream_manager.Thread")
+    @patch("pikaraoke.lib.stream_manager.build_ffmpeg_cmd")
+    def test_transcode_feeds_decoded_mcg_to_stdin(self, mock_build_cmd, mock_thread, test_prefs):
+        """Test that graphics decoded from an .mcg are piped into ffmpeg."""
+        sm = StreamManager(test_prefs)
+        _, mock_process = self._make_mock_ffmpeg(mock_build_cmd, poll_return=0)
+        fr = self._make_mock_fr()
+        fr.cdg_stream = b"cdg stream"
+
+        sm._transcode_file(fr, semitones=0, is_hls=False)
+
+        feeders = [c for c in mock_thread.call_args_list if c.kwargs["target"] is feed_stdin]
+        assert len(feeders) == 1
+        assert feeders[0].kwargs["args"] == (mock_process, b"cdg stream")
 
     @patch("pikaraoke.lib.stream_manager.Thread")
     @patch("pikaraoke.lib.stream_manager.build_ffmpeg_cmd")
@@ -558,3 +597,18 @@ class TestStreamManagerPlayFile:
 
         assert result.success is False
         assert result.error is not None
+
+    @patch("flask_babel._", side_effect=lambda x: x)
+    @patch("pikaraoke.lib.stream_manager.is_transcoding_required", return_value=False)
+    @patch("pikaraoke.lib.stream_manager.FileResolver")
+    def test_play_file_passes_recorded_duration_to_resolver(
+        self, mock_resolver_class, mock_transcode_check, mock_gettext, test_prefs
+    ):
+        """The recorded duration is handed to FileResolver so a replay skips the probe."""
+        sm = StreamManager(test_prefs, streaming_format="mp4", get_duration=lambda _p: 240)
+        self._setup_resolver(mock_resolver_class)
+
+        with patch.object(sm, "_copy_file", return_value=True):
+            sm.play_file("/songs/test.mp4")
+
+        assert mock_resolver_class.call_args.kwargs["known_duration"] == 240

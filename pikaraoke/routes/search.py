@@ -1,114 +1,78 @@
-"""YouTube search and download routes."""
+"""The YouTube search page. What it calls lives in `search_api`."""
 
 from __future__ import annotations
 
 import json
+import logging
+import subprocess
 
 import flask_babel
-from flask import current_app, jsonify, render_template, request, url_for
+from flask import flash, render_template, request
 from flask_smorest import Blueprint
-from marshmallow import Schema, fields
 
+from pikaraoke.lib.auth import public
 from pikaraoke.lib.current_app import get_karaoke_instance, get_site_name
-from pikaraoke.lib.youtube_dl import get_search_results, get_stream_url
+from pikaraoke.lib.network import is_youtube_reachable
+from pikaraoke.lib.youtube_dl import get_search_results
+from pikaraoke.lib.ytdl_health import clear_ytdl_broken, raise_ytdl_broken
 
 _ = flask_babel.gettext
 
 search_bp = Blueprint("search", __name__)
 
 
-class AutocompleteQuery(Schema):
-    q = fields.String(required=True, metadata={"description": "Search query for autocomplete"})
-
-
-class PreviewQuery(Schema):
-    url = fields.String(required=True, metadata={"description": "YouTube video URL to preview"})
-
-
-class DownloadBody(Schema):
-    song_url = fields.String(required=True, metadata={"description": "YouTube URL to download"})
-    song_added_by = fields.String(
-        required=True, metadata={"description": "Name of the user requesting the download"}
-    )
-    song_title = fields.String(
-        required=True, metadata={"description": "Display title for the song"}
-    )
-    queue = fields.Boolean(
-        load_default=False, metadata={"description": "Whether to queue the song after download"}
-    )
-
-
 @search_bp.route("/search", methods=["GET"])
+@public
 def search():
     """YouTube search page."""
     k = get_karaoke_instance()
     site_name = get_site_name()
     search_string = request.args.get("search_string")
+    search_results = None
     if search_string:
         non_karaoke = request.args.get("non_karaoke") == "true"
+        # Quoting makes the term a hard requirement, not a ranking hint:
+        # 91% karaoke results against 82% unquoted, over 60 tail results.
         contains_korean = any("\uac00" <= char <= "\ud7af" for char in search_string)
         if non_karaoke:
-            search_results = get_search_results(search_string)
+            query = search_string
         elif contains_korean:
-            search_results = get_search_results(search_string + " 노래방")
+            query = search_string + " 노래방"
         else:
-            search_results = get_search_results(search_string + " karaoke")
-    else:
-        search_string = None
-        search_results = None
-
+            query = f'{search_string} "karaoke"'
+        try:
+            search_results = get_search_results(query)
+        except (subprocess.CalledProcessError, OSError, json.JSONDecodeError) as e:
+            # Any way yt-dlp fails to run or extract (bad exit, missing or corrupt
+            # binary, unparseable output). With YouTube reachable that means
+            # extraction is broken; unreachable means offline, so no alert.
+            logging.error(f"yt-dlp search failed: {e}")
+            if is_youtube_reachable():
+                raise_ytdl_broken(k.events)
+                # MSG: Flash on the search page when YouTube search is broken.
+                flash(
+                    _("Search is currently unavailable. Ask the host to update yt-dlp."),
+                    "is-danger",
+                )
+            else:
+                logging.warning("Search failed and YouTube is unreachable; assuming offline")
+                # MSG: Flash on the search page when the box has no internet connection.
+                flash(_("No internet connection, so new songs can't be searched."), "is-warning")
+        else:
+            clear_ytdl_broken(k.events)
+    # A result already on this machine gets a queue action instead of a pointless
+    # second download. One indexed query for the page, not one per result.
+    library_matches = (
+        k.db.get_paths_by_youtube_ids([r.video_id for r in search_results])
+        if search_results
+        else {}
+    )
     return render_template(
         "search.html",
         site_title=site_name,
-        title="Search",
-        songs=k.song_manager.songs,
+        # MSG: Title of the page used to get new songs into the library.
+        title=_("Add New"),
         search_results=search_results,
         search_string=search_string,
+        library_matches=library_matches,
     )
-
-
-
-@search_bp.route("/autocomplete")
-@search_bp.arguments(AutocompleteQuery, location="query")
-def autocomplete(query):
-    """Search available songs for autocomplete."""
-    k = get_karaoke_instance()
-    q = query["q"].lower()
-    result = []
-    for each in k.song_manager.songs:
-        if q in each.lower():
-            result.append(
-                {
-                    "path": each,
-                    "fileName": k.song_manager.filename_from_path(each),
-                    "type": "autocomplete",
-                }
-            )
-    response = current_app.response_class(response=json.dumps(result), mimetype="application/json")
-    return response
-
-
-@search_bp.route("/preview")
-@search_bp.arguments(PreviewQuery, location="query")
-def preview(query):
-    """Get a direct stream URL for previewing a YouTube video."""
-    stream_url = get_stream_url(query["url"])
-    if stream_url is None:
-        return jsonify({"error": "Could not fetch stream URL"}), 500
-    return jsonify({"stream_url": stream_url})
-
-
-@search_bp.route("/download", methods=["POST"])
-@search_bp.arguments(DownloadBody, location="json")
-def download(form):
-    """Download a video from YouTube."""
-    k = get_karaoke_instance()
-    song = form["song_url"]
-    user = form["song_added_by"]
-    title = form["song_title"]
-    queue = form.get("queue", False)
-
-    # Queue the download (processed serially by the download worker)
-    k.download_manager.queue_download(song, queue, user, title)
-
-    return jsonify({"status": "ok"})

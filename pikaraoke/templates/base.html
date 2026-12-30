@@ -13,43 +13,159 @@
   <script src="{{  url_for('static', filename='socket.io-4.8.3.min.js') }}"></script>
   <script src="{{  url_for('static', filename='spa-navigation.js') }}"></script>
   <link rel="stylesheet" href="{{  url_for('static', filename='bulma.min.css') }}">
-  <link rel="stylesheet" href="{{  url_for('static', filename='bulma-dark.css') }}">
+  <link rel="stylesheet" href="{{  url_for('static', filename='phosphor/regular/style.css') }}">
   <link rel="stylesheet" href="{{  url_for('static', filename='custom.css') }}">
   <link rel="icon" type="image/png" href="{{  url_for('static', filename='images/microphone.png') }}">
-  <link rel="stylesheet" href="{{  url_for('static', filename='fontello/css/fontello.css') }}?v=2">
 
   <script>
-    // Translations for spa-navigation.js (static JS cannot use Jinja2 directly)
-    window.i18n = {
-      // {# MSG: Prompt to change the username displayed next to queued songs. CURRENT_NAME is replaced with the name #}
-      promptChangeUsername: "{{ _('Do you want to change the name of the person using this device? This will show up on queued songs. Current: CURRENT_NAME') }}",
-      // {# MSG: Confirmation prompt to clear entire queue. User must type ok to confirm #}
-      promptClearQueue: "{{ _('Are you sure you want to clear the ENTIRE queue? Type ok to continue') }}",
-      // {# MSG: Confirmation dialog when removing a song from the queue. SONG_TITLE is replaced with the title #}
-      confirmDeleteFromQueue: "{{ _('Are you sure you want to delete SONG_TITLE from the queue?') }}",
-      // {# MSG: Confirmation dialog when permanently deleting a song file from the library #}
-      confirmDeleteFromLibrary: '{{ _("Are you sure you want to delete this song from the library?") }}'
+    window.pikaraokeConfig = {
+      basePath: "{{ base_path }}",
+      cookiePath: "{{ cookie_path }}",
+      socketioPath: "{{ socketio_path }}",
+      // Empty on the chromeless splash page, which has no singer field.
+      singersUrl: "{% if not blank_page %}{{ url_for('sessions_api.get_singers') }}{% endif %}",
+      // Likewise: the splash page renders no add links.
+      enqueueUrl: "{% if not blank_page %}{{ url_for('queue_api.enqueue_form') }}{% endif %}",
+      // Likewise: the splash page renders no favourite controls.
+      favouriteUrl: "{% if not blank_page %}{{ url_for('singers_api.set_favourite') }}{% endif %}",
+      // Likewise: the splash page has no identity dialog to rename from.
+      renameUrl: "{% if not blank_page %}{{ url_for('singers_api.rename_singer') }}{% endif %}",
+      // The name-lock endpoints the identity dialog drives.
+      passwordUrl: "{% if not blank_page %}{{ url_for('singers_api.set_password') }}{% endif %}",
+      loginUrl: "{% if not blank_page %}{{ url_for('singers_api.login_singer') }}{% endif %}",
+      logoutUrl: "{% if not blank_page %}{{ url_for('singers_api.logout_singer') }}{% endif %}",
+      statusUrl: "{% if not blank_page %}{{ url_for('singers_api.singer_status') }}{% endif %}",
+      languageUrl: "{% if not blank_page %}{{ url_for('singers_api.set_language') }}{% endif %}",
+      singerNameMaxLength: {{ singer_name_max_length }},
+      // Lowercased names that take the system robot, not a monogram.
+      systemSingers: {{ (system_singers or []) | tojson }},
+      // The languages the profile picker offers, { code: name }.
+      languages: {{ (languages or {}) | tojson }}
+    };
+    // Translations for JS (static JS cannot use Jinja2 directly).
+    // Gettext output is Markup, so Jinja never autoescapes it. Inside a <script> a
+    // translation must therefore be filtered by hand: |tojson for a JS value (as below),
+    // |forceescape for HTML that JS builds as a string. See tests/unit/test_template_i18n.py.
+    window.translations = {
+      // {# MSG: Title of the identity dialog when a nameless device is joining in. #}
+      identityJoinTitle: {{ _('Join in') | tojson }},
+      // {# MSG: Title of the identity dialog when an existing singer edits their profile. #}
+      identityProfileTitle: {{ _('Profile') | tojson }},
+      // {# MSG: Primary button in the identity dialog while joining. #}
+      identityJoinAction: {{ _('Join') | tojson }},
+      // {# MSG: Primary button in the identity dialog when saving profile changes. #}
+      identityProfileAction: {{ _('Save') | tojson }},
+      // {# MSG: Help under the name field when editing a profile, warning that saving renames the singer everywhere - queue, play history and favourites all move. #}
+      identityRenameNote: {{ _('Editing your name renames you everywhere.') | tojson }},
+      // {# MSG: Toast confirming a singer renamed themselves. {name} is the new name. #}
+      identityRenamed: {{ _('You are now {name}') | tojson }},
+      // {# MSG: Quiet button in the profile dialog that clears the name on this device. #}
+      identityLogout: {{ _('Log out') | tojson }},
+      // {# MSG: Label on the interface-language picker in the profile dialog. #}
+      languageLabel: {{ _('Language') | tojson }},
+      // {# MSG: The picker's first option, keeping the interface in the host's chosen language. #}
+      languageHostDefault: {{ _('Host default') | tojson }},
+      // {# MSG: Label on the name field in the identity dialog. #}
+      usernameLabel: {{ _('Name') | tojson }},
+      // {# MSG: Hint under the name field noting the name is public. #}
+      usernameHelp: {{ _('This name is visible to everyone.') | tojson }},
+      // {# MSG: Placeholder shown in the empty name field of the identity dialog. #}
+      usernamePlaceholder: {{ _('Your name') | tojson }},
+      // {# MSG: Irreversibility line shown set apart in a confirmation dialog, warning the action cannot be reversed. #}
+      cannotBeUndone: {{ _('This cannot be undone.') | tojson }},
+      // {# MSG: Button label confirming a deletion in a confirmation dialog. #}
+      deleteAction: {{ _('Delete') | tojson }},
+      // {# MSG: Title of the dialog confirming a clear of the whole song queue. #}
+      clearQueueTitle: {{ _('Clear queue') | tojson }},
+      // {# MSG: Body of the dialog confirming a clear of the whole song queue. #}
+      confirmClearQueue: {{ _('Remove every song from the queue?') | tojson }},
+      // {# MSG: Button label confirming a clear of the whole song queue. #}
+      clearQueueAction: {{ _('Clear queue') | tojson }},
+      // {# MSG: Title of the dialog confirming deletion of a song file from the library. #}
+      deleteSongTitle: {{ _('Delete song') | tojson }},
+      // {# MSG: Body of the dialog confirming deletion of a song file from the library. #}
+      confirmDeleteFromLibrary: {{ _("Delete this song from the library?") | tojson }},
+      // {# MSG: Label showing the number of semitones for pitch shift. {value} is replaced with a number like +3 or -2. #}
+      semitonesLabel: {{ _("{value} semitones") | tojson }},
+      // {# MSG: Confirmation dialog when changing the key/pitch of a song. {label} is replaced with a label like "+3 semitones". #}
+      confirmTranspose: {{ _("Transpose this song: {label}?") | tojson }},
+      // {# MSG: Title of the dialog confirming a change to the playing song's key, which restarts it. #}
+      transposeTitle: {{ _("Transpose song") | tojson }},
+      // {# MSG: Button label confirming a change to the playing song's key. #}
+      transposeAction: {{ _("Transpose") | tojson }},
+      // {# MSG: Toast confirming the key/pitch change was applied. {label} is replaced with a label like "+3 semitones". #}
+      keyChanged: {{ _("Key changed: {label}") | tojson }},
+      // {# MSG: Confirmation dialog when restarting the currently playing track. #}
+      confirmRestartTrack: {{ _("Are you sure you want to restart this track?") | tojson }},
+      // {# MSG: Title of the dialog confirming a restart of the playing track. #}
+      restartTitle: {{ _("Restart track") | tojson }},
+      // {# MSG: Button label confirming a restart of the playing track. #}
+      restartAction: {{ _("Restart") | tojson }},
+      // {# MSG: Title of the dialog confirming a skip of the playing track. #}
+      skipTitle: {{ _("Skip track") | tojson }},
+      // {# MSG: Body of the dialog confirming a skip of the playing track. #}
+      confirmSkipTrack: {{ _("Skip this track? If you didn't add this song, ask permission first.") | tojson }},
+      // {# MSG: Button label confirming a skip of the playing track. #}
+      skipAction: {{ _("Skip") | tojson }},
+      // {# MSG: Informational tooltip explaining what a semitone is. #}
+      semitonesInfo: {{ _("A semitone is also known as a half-step. It is the smallest interval used in classical Western music, equal to a twelfth of an octave or half a tone.") | tojson }},
+      // {# MSG: Confirmation dialog when expanding the filesystem on Raspberry Pi, which triggers a reboot. #}
+      confirmExpandFilesystem: {{ _("Are you sure you want to expand the filesystem? This will reboot your raspberry pi.") | tojson }},
+      // {# MSG: Title of the dialog confirming a filesystem expansion on Raspberry Pi. #}
+      expandFilesystemTitle: {{ _("Expand filesystem") | tojson }},
+      // {# MSG: Button label confirming a filesystem expansion on Raspberry Pi. #}
+      expandFilesystemAction: {{ _("Expand") | tojson }},
+      // {# MSG: Generic error prefix shown before an error message. #}
+      errorLabel: {{ _("Error") | tojson }},
+      // {# MSG: Row-options menu item which marks a song as one of the singer's favourites. #}
+      favouriteAdd: {{ _("Add to favourites") | tojson }},
+      // {# MSG: Row-options menu item which removes a song from the singer's favourites. #}
+      favouriteRemove: {{ _("Remove from favourites") | tojson }},
+      // {# MSG: Toast confirming a song was added to favourites. {title} is the song name. #}
+      favouriteAdded: {{ _("Added to favourites: {title}") | tojson }},
+      // {# MSG: Toast confirming a song was removed from favourites. {title} is the song name. #}
+      favouriteRemoved: {{ _("Removed from favourites: {title}") | tojson }},
+      // {# MSG: Label on the password field in the identity dialog. #}
+      passwordLabel: {{ _("Password") | tojson }},
+      // {# MSG: Password field hint while a name is unprotected and a password is optional. #}
+      passwordOptionalHelp: {{ _("Optional. Protect your name.") | tojson }},
+      // {# MSG: Password field hint when logging in to a protected name. #}
+      passwordLoginHelp: {{ _("This name is protected. Enter its password.") | tojson }},
+      // {# MSG: Placeholder in the password field. #}
+      passwordPlaceholder: {{ _("Password") | tojson }},
+      // {# MSG: Toast confirming a singer protected their name with a password. #}
+      passwordSet: {{ _("Your name is now password protected.") | tojson }},
+      // {# MSG: Toast confirming a singer logged in to their protected name. #}
+      loggedIn: {{ _("Logged in as {name}") | tojson }},
+      // {# MSG: Error shown in the dialog when a required password was left blank. #}
+      passwordNeeded: {{ _("Password required.") | tojson }},
+      // {# MSG: Label on the password field when a logged-in singer changes their existing password. #}
+      passwordChangeLabel: {{ _("Change password") | tojson }},
+      // {# MSG: Password field hint when a logged-in singer may change their password; leaving it blank keeps the current one. #}
+      passwordChangeHelp: {{ _("Blank keeps your current one. Changing it signs out other devices.") | tojson }},
+      // {# MSG: Toast confirming a singer changed their password. #}
+      passwordChanged: {{ _("Password changed.") | tojson }}
     };
 
-    function generateRandomString(length) {
-      const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-      let result = '';
-      for (let i = 0; i < length; i++) {
-        result += characters.charAt(Math.floor(Math.random() * characters.length));
-      }
-      return result;
-    }
-
     function getSemitonesLabel(value) {
-      if (value > 0) {
-        return "+" + value + " semitones";
-      } else {
-        return value + " semitones";
-      }
+      var display = value > 0 ? "+" + value : String(value);
+      return window.translations.semitonesLabel.replace("{value}", display);
     }
 
     function isEqual(obj1, obj2) {
       return JSON.stringify(obj1) === JSON.stringify(obj2);
+    }
+
+    // Escapes text for interpolation into an HTML string. A plain replace
+    // rather than the $("<div>").text().html() idiom: pages that build table
+    // rows call this several times per row, and that idiom allocates a
+    // detached element on every call.
+    var HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+    function escapeHtml(text) {
+      return text == null ? "" : String(text).replace(/[&<>"']/g, function (c) {
+        return HTML_ESCAPES[c];
+      });
     }
 
     function debounce(func, wait) {
@@ -60,8 +176,102 @@
       };
     }
 
+    // The disc's fixed saturation and lightness; only the hue varies per name.
+    // Keep in step with .singer-monogram in custom.css.
+    var MONOGRAM_SATURATION = 0.52;
+    var MONOGRAM_LIGHTNESS = 0.42;
+
+    // Name -> a stable hue (0-359).
+    function monogramHue(name) {
+      var hash = 0;
+      var text = String(name);
+      for (var i = 0; i < text.length; i++) {
+        hash = (hash * 31 + text.charCodeAt(i)) >>> 0;
+      }
+      return hash % 360;
+    }
+
+    // White ink stays >= 4.5:1 only while the disc's luminance stays at or below
+    // this. (Contrast against white is 1.05 / (L + 0.05), which is 4.5 at 0.183;
+    // 0.17 leaves a little headroom.)
+    var MONOGRAM_MAX_LUMINANCE = 0.17;
+
+    // The disc's relative luminance at a given hue and lightness (fixed
+    // saturation), by the HSL-to-sRGB-to-WCAG path.
+    function monogramLuminance(hue, l) {
+      var a = MONOGRAM_SATURATION * Math.min(l, 1 - l);
+      var channel = function (n) {
+        var k = (n + hue / 30) % 12;
+        var c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * channel(0) + 0.7152 * channel(8) + 0.0722 * channel(4);
+    }
+
+    // The lightness to draw a hue at: the base, unless that hue is bright enough
+    // (yellows, greens) that white would fail, in which case it is darkened just
+    // enough to stay within the luminance budget. Keeps one light ink on every
+    // disc instead of flipping the letter dark. Returns a lightness percentage.
+    function monogramLightness(hue) {
+      if (monogramLuminance(hue, MONOGRAM_LIGHTNESS) <= MONOGRAM_MAX_LUMINANCE) {
+        return MONOGRAM_LIGHTNESS * 100;
+      }
+      var lo = 0;
+      var hi = MONOGRAM_LIGHTNESS;
+      for (var i = 0; i < 20; i++) {
+        var mid = (lo + hi) / 2;
+        if (monogramLuminance(hue, mid) > MONOGRAM_MAX_LUMINANCE) {
+          hi = mid;
+        } else {
+          lo = mid;
+        }
+      }
+      return lo * 100;
+    }
+
+    // One singer avatar for the navbar and the roster, loaded everywhere so the
+    // two cannot drift: retired face, system robot, named monogram, else a glyph.
+    window.renderSingerAvatar = function (opts) {
+      opts = opts || {};
+      var title = opts.title ? ' title="' + escapeHtml(opts.title) + '"' : "";
+      if (opts.retired) {
+        return '<span class="singer-avatar is-retired"' + title +
+          '><i class="ph ph-smiley-x-eyes"></i></span>';
+      }
+      if (opts.system) {
+        // Randomizer and Pikaraoke are the system's own performers, not people:
+        // a robot on a muted disc.
+        return '<span class="singer-avatar is-system"' + title +
+          '><i class="ph ph-robot"></i></span>';
+      }
+      if (opts.name) {
+        var hue = monogramHue(opts.name);
+        // Array.from keeps a surrogate-pair first character whole.
+        var letter = escapeHtml(Array.from(opts.name)[0] || "?");
+        var light = monogramLightness(hue).toFixed(1);
+        return '<span class="singer-avatar"' + title +
+          '><span class="singer-monogram" aria-hidden="true" style="--singer-hue:' +
+          hue + ';--singer-light:' + light + '%">' + letter + "</span></span>";
+      }
+      return '<span class="singer-avatar"' + title + '><i class="ph ph-user-circle"></i></span>';
+    };
+
+    // Surfaces that hold only a name call this; a system performer keeps its robot.
+    window.renderSingerAvatarForName = function (name) {
+      if (!name) {
+        return window.renderSingerAvatar({});
+      }
+      var system = (window.pikaraokeConfig.systemSingers || []).indexOf(name.toLowerCase()) !== -1;
+      return window.renderSingerAvatar(system ? { system: true, title: name } : { name: name });
+    };
+
     function connectSocket() {
-      window.socket = io();
+      // io() once per tab: the SPA re-runs this script, and a second socket
+      // leaks the first (still connected, still firing its listeners).
+      if (window.socket) {
+        return;
+      }
+      window.socket = io({ path: window.pikaraokeConfig.socketioPath });
       window.socket.on('connect', function() {
           console.log('Socket connected');
       });
@@ -71,73 +281,509 @@
     }
 
 
-    function showNotification(message, categoryClass, timeout=3000) {
-      $("#notification-alt").addClass(categoryClass)
-      $("#notification-alt div").text(message)
-      $("#notification-alt").fadeIn()
-      setTimeout(function () {$("#notification-alt").fadeOut()}, timeout)
-      setTimeout(function () {$("#notification-alt").removeClass(categoryClass)}, timeout + 750)
+    // Each toast owns its timer, so a later toast never cuts an earlier one
+    // short and a manual close cannot race the auto-expiry.
+    function bindToastDismiss($toast, timeout) {
+      function dismiss() {
+        clearTimeout(timer);
+        $toast.fadeOut(function () { $toast.remove(); });
+      }
+      var timer = setTimeout(dismiss, timeout);
+      $toast.find(".delete").on("click", dismiss);
     }
 
-    function setUserCookie(reload=false) {
-      var user = Cookies.get("user");
-      if (!user) {
-        let name = window.prompt(
-          // {# MSG: Prompt which asks the user their name when they first try to add to the queue. #}
-          "{{ _('Please enter your name. This will show up next to the songs you queue up from this device.') }}"
-        );
-        if (name) {
-          Cookies.set("user", name, { expires: 3650, path: '/' });
-        }
-        else {
-          Cookies.set("user", `Anon-${generateRandomString(4)}`, { expires: 3650 });
-        }
-        reload && location.reload();
+    // Shared by the management stack and the splash; they differ only in the
+    // target stack and whether the toast carries a close button.
+    window.addToast = function ($stack, message, categoryClass, { timeout = 3000, closeable = true } = {}) {
+      var $toast = $('<div class="notification mb-0"></div>')
+        .addClass(categoryClass);
+      if (closeable) {
+        $toast.append($('<button class="delete" aria-label="close"></button>'));
       }
+      $toast.append($('<div class="flash"></div>').text(message));
+      $stack.append($toast);
+      $toast.hide().fadeIn();
+      bindToastDismiss($toast, timeout);
+      return $toast;
     }
+
+    // Global: templates and spa-navigation.js both fire it.
+    window.showNotification = function (message, categoryClass, timeout = 3000) {
+      window.addToast($("#notification-stack"), message, categoryClass, { timeout });
+    }
+
+    // Reusable password reveal: an `.input-reveal` icon toggles the input in its
+    // `.control` between masked and plain text. Any password field gets it from
+    // the `.control.has-icons-right` + `.input-reveal` markup alone. Delegated and
+    // namespaced so the SPA re-running this script cannot double-bind it.
+    $(document).off("click.inputReveal").on("click.inputReveal", ".input-reveal", function () {
+      var $input = $(this).closest(".control").find("input");
+      var masked = $input.attr("type") === "password";
+      $input.attr("type", masked ? "text" : "password");
+      $(this).find("i").attr("class", masked ? "ph ph-eye-slash" : "ph ph-eye");
+    });
 
     function getUserCookie() {
       return Cookies.get("user");
     }
 
+    // Shows the device's name in the navbar item, clearing the "Join in" state.
+    window.setCurrentUser = function (name) {
+      $("#current-user .is-truncated").text(name);
+      $("#current-user .singer-avatar").replaceWith(window.renderSingerAvatar({ name: name }));
+      $("#current-user").attr({ title: name, "aria-label": name }).removeClass("has-text-success");
+      // The one place a name is set. Pages that change when a device joins register
+      // this hook so they update live, without waiting for a server event (the Home
+      // welcome retires its Join button and switches its heading this way).
+      if (typeof window.onIdentitySet === "function") window.onIdentitySet();
+    };
+
+    // Reverts the navbar item to the unnamed "Join in" state, the inverse of
+    // setCurrentUser. The caller clears the cookie and re-renders the page.
+    window.clearCurrentUser = function () {
+      var joinIn = window.translations.identityJoinTitle;
+      $("#current-user .singer-avatar").replaceWith(window.renderSingerAvatar({}));
+      $("#current-user .is-truncated").text(joinIn);
+      $("#current-user").attr({ title: joinIn, "aria-label": joinIn }).addClass("has-text-success");
+    };
+
+    // Persist this device's name and show it in the navbar. Returns whether the
+    // name changed: the song list is server-rendered per singer preferences, so a
+    // changed name must re-fetch whatever page is open.
+    window.setIdentity = function (name) {
+      var changed = getUserCookie() !== name;
+      Cookies.set("user", name, { expires: 3650, path: window.pikaraokeConfig.cookiePath });
+      window.setCurrentUser(name);
+      return changed;
+    };
+
+    // Who a queue add is attributed to, resolved async so the name can come from
+    // a modal: the KJ singer field, else this device's cookie, else the Join in
+    // dialog (which writes the cookie). Rejects on dismissal, so nothing queues.
+    // ignoreKjField skips the field for a favourite, which belongs to this
+    // device's cookie singer -- the identity its stars are drawn from.
+    function resolveSinger(ignoreKjField) {
+      var d = $.Deferred();
+      // Non-admins have no field; trim guards a stray space stored as a name.
+      var singer = ($("#singer-name").val() || "").trim();
+      if (singer && !ignoreKjField) {
+        return d.resolve(singer);
+      }
+      var user = getUserCookie();
+      if (user) {
+        return d.resolve(user);
+      }
+      window.promptForIdentity({
+        title: window.translations.identityJoinTitle,
+        label: window.translations.usernameLabel,
+        help: window.translations.usernameHelp,
+        placeholder: window.translations.usernamePlaceholder,
+        maxlength: window.pikaraokeConfig.singerNameMaxLength,
+        submitLabel: window.translations.identityJoinAction,
+        value: ""
+      }).done(function (res) {
+        // The second arg tells callers the identity was newly set, so they can
+        // re-fetch per-singer content after their own request completes.
+        d.resolve(res.name, window.setIdentity(res.name));
+      }).fail(function () {
+        d.reject();
+      });
+      return d;
+    }
+
+    // KJ mode is opt-in for a host queuing on behalf of singers. It is not the
+    // default use case (a karaoke party between friends), so its extra search-UI
+    // controls stay hidden unless the URL carries ?kj_mode=true. The flag is
+    // remembered per tab because SPA navigation drops the query string.
+    (function () {
+      var mode = new URLSearchParams(window.location.search).get("kj_mode");
+      if (mode === "true") {
+        sessionStorage.setItem("kj_mode", "1");
+      } else if (mode === "false") {
+        sessionStorage.removeItem("kj_mode");
+      }
+    })();
+
+    function isKjMode() {
+      return sessionStorage.getItem("kj_mode") === "1";
+    }
+
+    // Remember a disclosure's open state across SPA navigation, which otherwise
+    // rebuilds the page with every section at its collapsed default. Per tab.
+    window.isDisclosureOpen = function (key) {
+      return sessionStorage.getItem("disclosure:" + key) === "1";
+    };
+    window.setDisclosureOpen = function (key, open) {
+      sessionStorage.setItem("disclosure:" + key, open ? "1" : "0");
+    };
+
+    // Swaps the KJ singer field for a "start a session" prompt. The server
+    // renders the right one at page load; this keeps it correct when the host
+    // starts or ends a session from another tab, since session_changed
+    // rebroadcasts the now_playing payload that carries has_session.
+    function setSingerFieldSessionState(hasSession) {
+      var $input = $("#singer-input");
+      if (!$input.length) {
+        return;
+      }
+      $input.toggleClass("is-hidden", !hasSession);
+      $("#singer-no-session").toggleClass("is-hidden", hasSession);
+      if (hasSession) {
+        loadSingerList();
+      } else {
+        // A stale name here would be attributed to the next song queued once a
+        // session starts.
+        $("#singer-name").val("");
+      }
+    }
+
+    // Fills the singer autocomplete from past performers. Only runs in KJ mode
+    // (the datalist is hidden otherwise) and only for admins -- the performer
+    // list is effectively the guest list, so the endpoint 403s for everyone
+    // else. Capped because the list grows without bound over a venue's lifetime
+    // and nobody scrolls an autocomplete past the most active handful.
+    function loadSingerList() {
+      var $list = $("#singer-list");
+      if (!$list.length || !isKjMode()) {
+        return;
+      }
+      $.getJSON(window.pikaraokeConfig.singersUrl, { limit: 50 }, function (data) {
+        var options = document.createDocumentFragment();
+        data.singers.forEach(function (singer) {
+          options.appendChild($("<option>").val(singer.performer)[0]);
+        });
+        $list.empty().append(options);
+      });
+    }
+
+    // Gettext output is Markup, which Jinja never autoescapes, so an apostrophe
+    // in a translation would close this string literal. See
+    // tests/unit/test_template_i18n.py.
+    // {# MSG: Accessible label for the banner naming the karaoke session in progress. {name} is replaced with the session's name. #}
+    var sessionRibbonLabel = {{ _('Current session: {name}') | tojson }};
+
+    // Shows the banner naming the session in progress, or hides it when there
+    // is none. A nameless auto-started session counts as none: the ribbon has
+    // nothing to say and an empty bar reads as a bug.
+    function setSessionRibbon(name) {
+      var $ribbon = $("#session-ribbon");
+      if (!$ribbon.length) {
+        return;
+      }
+      var text = name || "";
+      $ribbon.toggleClass("is-hidden", !text);
+      $ribbon.find(".session-ribbon-text").text(text);
+      $ribbon.attr("title", text);
+      $ribbon.attr("aria-label", sessionRibbonLabel.replace("{name}", text));
+    }
+
+    // The ribbon sits on every page and outlives SPA navigation, so ending a
+    // session has to reach it without a reload. session_changed rebroadcasts the
+    // now_playing payload, which carries the name.
+    function bindSessionRibbon() {
+      if (!window.socket) {
+        return;
+      }
+      if (window.sessionRibbonHandler) {
+        window.socket.off("now_playing", window.sessionRibbonHandler);
+      }
+      // Every write in setSessionRibbon is idempotent, so the queue edits and
+      // pauses that also emit now_playing need no guarding against.
+      window.sessionRibbonHandler = function (np) {
+        setSessionRibbon(np.session_name);
+      };
+      window.socket.on("now_playing", window.sessionRibbonHandler);
+    }
+
+    // The navbar bell, kept live over the ribbon's socket so it survives SPA
+    // swaps. Wired only for admins (see the $() block), so a guest never sees it.
+    function setAlertBell(count, severity) {
+      var $bell = $("#alert-bell");
+      if (!$bell.length) {
+        return;
+      }
+      if (!count) {
+        $bell.addClass("is-hidden");
+        return;
+      }
+      $bell.find(".ph-bell")
+        .removeClass("has-text-danger has-text-warning")
+        .addClass(severity === "danger" ? "has-text-danger" : "has-text-warning");
+      $bell.removeClass("is-hidden");
+    }
+    function bindAlertBell() {
+      if (!window.socket) {
+        return;
+      }
+      if (window.alertBellHandler) {
+        window.socket.off("alerts", window.alertBellHandler);
+      }
+      window.alertBellHandler = function (a) {
+        setAlertBell(a.count, a.severity);
+      };
+      window.socket.on("alerts", window.alertBellHandler);
+    }
+
+    // Keeps the singer field in step with the session, over a socket that
+    // outlives SPA page swaps. io() hands back the same instance every time, so
+    // this script re-running on each navigation would stack another handler
+    // unless the previous one is removed first.
+    function bindSingerFieldToSession() {
+      if (!window.socket) {
+        return;
+      }
+      if (window.kjSessionHandler) {
+        window.socket.off("now_playing", window.kjSessionHandler);
+      }
+      // now_playing also fires on every queue edit, pause and volume change,
+      // none of which move the session. Seeded from what the server just
+      // rendered, so those cost nothing rather than a singer fetch apiece.
+      var lastHasSession = $("#singer-input").length
+        ? !$("#singer-input").hasClass("is-hidden")
+        : null;
+      window.kjSessionHandler = function (np) {
+        if (np.has_session === lastHasSession) {
+          return;
+        }
+        lastHasSession = np.has_session;
+        setSingerFieldSessionState(np.has_session);
+      };
+      window.socket.on("now_playing", window.kjSessionHandler);
+    }
+
+    // Queue a song by its percent-encoded path. The body is assembled by hand to
+    // pass that path through untouched: a filename that is not valid UTF-8 cannot
+    // survive a decode here. A POST, never a GET, so a prefetcher, link preview or
+    // proxy retry cannot queue a song unasked. Shared by the add links and the
+    // row-options modal, so the two cannot drift.
+    window.enqueueSong = function (encodedPath) {
+      resolveSinger().done(function (name, changed) {
+        postEnqueue(encodedPath, name, changed);
+      });
+    };
+
+    // The queue add, split out so an auth_required refusal (a protected name on a
+    // device not logged in, or enforcement with no password set) can open the
+    // identity dialog to claim or log in, then replay the same add.
+    function postEnqueue(encodedPath, name, changed) {
+      var body = "song_to_add=" + encodedPath + "&song_added_by=" + encodeURIComponent(name);
+      $.post(window.pikaraokeConfig.enqueueUrl, body, function (data) {
+        if (data.auth_required) {
+          openIdentityForName(name).done(function (resolvedName) {
+            postEnqueue(encodedPath, resolvedName, true);
+          });
+          return;
+        }
+        // {# MSG: Notification shown after trying to add a song to the queue. The song name comes after this string. #}
+        showNotification(data.success[1], data.success[0] ? "is-success" : "is-danger");
+        if (changed && window.spaNavigation) {
+          window.spaNavigation.rerender();
+        }
+      });
+    }
+
+    // Open the identity dialog to log in to or claim a name, for the auth_required
+    // retry paths. Resolves the name once the device holds it.
+    function openIdentityForName(name) {
+      var d = $.Deferred();
+      window.promptForIdentity({
+        title: window.translations.identityProfileTitle,
+        label: window.translations.usernameLabel,
+        placeholder: window.translations.usernamePlaceholder,
+        maxlength: window.pikaraokeConfig.singerNameMaxLength,
+        submitLabel: window.translations.identityProfileAction,
+        value: name
+      }).done(function (res) {
+        window.setIdentity(res.name);
+        d.resolve(res.name);
+      }).fail(function () { d.reject(); });
+      return d;
+    }
+
+    // Star or unstar a song for this device's cookie singer (else the Join in
+    // dialog) -- the identity its stars are drawn from, not the KJ field a queue
+    // add may use. onDone(starred) runs only on success. The one entry point for a
+    // favourite change, so it fires `favourite:changed` for the Favourites view.
+    window.favouriteSong = function (encodedPath, makeStarred, title, onDone) {
+      resolveSinger(true).done(function (name, changed) {
+        var body =
+          "song=" + encodedPath +
+          "&starred=" + (makeStarred ? "true" : "false") +
+          "&song_added_by=" + encodeURIComponent(name);
+        $.post(window.pikaraokeConfig.favouriteUrl, body, function (data) {
+          if (data.auth_required) {
+            // A protected name not logged in here, or enforcement with no password
+            // set: log in or claim, then replay the star.
+            openIdentityForName(name).done(function () {
+              window.favouriteSong(encodedPath, makeStarred, title, onDone);
+            });
+            return;
+          }
+          if (data.error) {
+            // A name merged into another is retired: the server refuses and says
+            // which name to take, as the queue add does.
+            showNotification(data.error, "is-danger");
+            return;
+          }
+          if (data.success) {
+            var template = data.starred
+              ? window.translations.favouriteAdded
+              : window.translations.favouriteRemoved;
+            showNotification(template.replace("{title}", title), "is-success");
+            // A first naming from the star rendered every row nameless; re-fetch
+            // so all stars reflect the new singer, not just this one.
+            if (changed && window.spaNavigation) {
+              window.spaNavigation.rerender();
+            } else {
+              onDone(data.starred);
+              document.dispatchEvent(new CustomEvent("favourite:changed", {
+                detail: { song: encodedPath, starred: data.starred },
+              }));
+            }
+          }
+        });
+      });
+    };
+
+    // Queueing a song already on this machine. Delegated because the Songs page
+    // swaps its whole result table per filter keystroke, and shared because
+    // Songs and Add New render the identical link. Unbound first: SPA navigation
+    // re-executes every inline script, so a plain bind would stack and queue the
+    // song once per page visited.
+    function bindAddSongLinks() {
+      $(document).off("click", "a.add-song-link");
+      $(document).on("click", "a.add-song-link", function (e) {
+        e.preventDefault();
+        // The song rides in data-song as the percent-encoded path the href used
+        // to carry, so it survives a filename that is not valid UTF-8.
+        window.enqueueSong(this.getAttribute("data-song"));
+      });
+    }
+
+    // Set a favourite modal item's label, icon and state. $item defaults to the
+    // shared modal's item; History passes its own, so the two modals share this.
+    window.setFavouriteItem = function (starred, $item) {
+      $item = $item || $("#opt-favourite");
+      $item.attr("data-starred", starred ? "1" : "0");
+      $item.find(".opt-fav-label").text(
+        starred ? window.translations.favouriteRemove : window.translations.favouriteAdd
+      );
+      $item.find(".icon i").attr("class", starred ? "ph ph-check" : "ph ph-plus");
+      $item.find(".icon").toggleClass("has-text-success", starred);
+    };
+
+    // Shared by the row star and the options modal, so either keeps the row in step.
+    window.setRowStar = function ($toggle, starred) {
+      $toggle.attr("data-starred", starred ? "1" : "0");
+      $toggle
+        .find(".icon")
+        .toggleClass("has-text-warning", starred)
+        .toggleClass("has-text-grey", !starred);
+    };
+
+    // The row-options modal shared by the Songs and Rankings lists: a three-dots
+    // trigger per row opens one modal populated from the trigger's data. Delegated
+    // and unbound-first like the add links, for SPA re-execution and the result
+    // table a filter keystroke swaps. History keeps its own modal (it also deletes
+    // log entries) but reuses favouriteSong, so the favourite behaviour is shared.
+    function bindSongOptions() {
+      $(document).off("click", ".song-options-trigger");
+      $(document).on("click", ".song-options-trigger", function (e) {
+        e.preventDefault();
+        var $modal = $("#song-options-modal");
+        if (!$modal.length) {
+          return;
+        }
+        var $t = $(this);
+        $modal.data("song", $t.attr("data-song"));
+        $modal.data("trigger", $t);
+        $("#song-options-title").text($t.attr("data-title") || "");
+        setFavouriteItem($t.attr("data-starred") === "1");
+        var editUrl = $t.attr("data-edit-url") || "";
+        $("#opt-edit").toggle(!!editUrl).attr("href", editUrl || "#");
+        $modal.addClass("is-active");
+      });
+
+      $(document).off("click", "#song-options-modal #opt-add-queue");
+      $(document).on("click", "#song-options-modal #opt-add-queue", function (e) {
+        e.preventDefault();
+        var $modal = $("#song-options-modal").removeClass("is-active");
+        window.enqueueSong($modal.data("song"));
+      });
+
+      $(document).off("click", "#song-options-modal #opt-favourite");
+      $(document).on("click", "#song-options-modal #opt-favourite", function (e) {
+        e.preventDefault();
+        var $modal = $("#song-options-modal");
+        var starred = $("#opt-favourite").attr("data-starred") === "1";
+        var title = $modal.data("trigger").attr("data-title");
+        window.favouriteSong($modal.data("song"), !starred, title, function (nowStarred) {
+          // Keep the row's trigger and star in step with what was saved.
+          var $trigger = $modal.data("trigger");
+          $trigger.attr("data-starred", nowStarred ? "1" : "0");
+          $trigger.closest("tr").find(".song-favourite-toggle").each(function () {
+            window.setRowStar($(this), nowStarred);
+          });
+          $modal.removeClass("is-active");
+        });
+      });
+
+      // The row star toggles the favourite in place; delegated and unbound-first
+      // like the trigger above.
+      $(document).off("click", ".song-favourite-toggle");
+      $(document).on("click", ".song-favourite-toggle", function (e) {
+        e.preventDefault();
+        var $toggle = $(this);
+        var starred = $toggle.attr("data-starred") === "1";
+        window.favouriteSong($toggle.attr("data-song"), !starred, $toggle.attr("data-title"), function (nowStarred) {
+          window.setRowStar($toggle, nowStarred);
+          // The trigger seeds its modal from data-starred, so keep it current.
+          $toggle.closest("tr").find(".song-options-trigger").attr("data-starred", nowStarred ? "1" : "0");
+        });
+      });
+
+      $(document).off("click.songopts", "#song-options-modal .modal-background, #song-options-modal .modal-close-btn");
+      $(document).on("click.songopts", "#song-options-modal .modal-background, #song-options-modal .modal-close-btn", function () {
+        $("#song-options-modal").removeClass("is-active");
+      });
+    }
+
     $(function () {
       connectSocket();
+      bindAddSongLinks();
+      bindSongOptions();
 
-      $("#notification-close").click(function () {
-        $(".notification").hide();
+      // Unlike the singer field, the ribbon is not a KJ-mode control: everyone
+      // in the room sees which session is running.
+      bindSessionRibbon();
+
+      {% if not blank_page and is_admin() %}
+      // Admin-only: the bell element and its handler exist only for admins, so
+      // an alert broadcast never reveals the bell to a guest.
+      bindAlertBell();
+      {% endif %}
+
+      // Give server flashes the same close button and auto-expiry as fired toasts.
+      $("#notification-stack .notification").each(function () {
+        bindToastDismiss($(this), 3000);
       });
-      $("#notification-alt").hide()
 
       // Navbar burger menu is handled by spa-navigation.js
 
-      // handle highlighting current nav bar location
-      var currentPath = window.location.pathname;
-      if (currentPath == "/") {
-        $("#home").addClass("is-active")
-      }
-      if (currentPath == "/queue") {
-        $("#queue").addClass("is-active")
-      }
-      if (currentPath == "/search") {
-        $("#search").addClass("is-active")
-      }
-      if (currentPath == "/browse") {
-        $("#browse").addClass("is-active")
-      }
-      if (currentPath == "/info") {
-        $("#info").addClass("is-active")
+      window.spaNavigation.updateNavHighlight(window.location.pathname);
+
+      // Reveal KJ-only controls when a host has opted into KJ mode.
+      if (isKjMode()) {
+        $(".kj-only").removeClass("is-hidden");
+        bindSingerFieldToSession();
       }
 
-      // handle auto-close flash notifications
-      setTimeout(function() { $("#notification").fadeOut()}, 3000);
-
-      // handle current user display
-      var currentUser = Cookies.get("user");
-
+      // Reflect this device's saved name, if any. With none the server-rendered
+      // "Join in" state stands until the guest names themselves.
+      var currentUser = getUserCookie();
       if (currentUser) {
-        $("#current-user span").text(currentUser)
-        $("#current-user").removeClass("is-hidden");
-      };
+        window.setCurrentUser(currentUser);
+      }
 
       // Username change handler is now in spa-navigation.js
 
@@ -148,43 +794,91 @@
 </head>
 
 <style>
-  .navbar-item > i {
-    margin-right: 2px;
+  .navbar-item,
+  .navbar-link {
+    gap: 0.3rem;
   }
-  .base-notification {
+  /* The stack is the fixed anchor; toasts flow upward from the bottom edge,
+     newest nearest it. pointer-events lets clicks through the gaps between toasts. */
+  .notification-stack {
     position: fixed;
     width: 500px;
     bottom: 5px;
     left: 50%;
     margin-left: -250px;
-    z-index: 20;
+    /* Above the sticky alpha-bar and navbar; Bulma's modal layer. */
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    pointer-events: none;
   }
-  .current-user {
-    position: fixed;
-    padding: 3px;
-    bottom: 5px;
-    right: 10px;
+  .notification-stack .notification {
+    pointer-events: auto;
+    /* Tighter and symmetric; the floated close button clears its own space. */
+    padding: 0.875em 1.25em;
   }
-  tr:nth-child(even) {
-    background-color: rgb(50, 55, 55);
+  /* Float the close button so text flows around it, rather than Bulma's absolute
+     placement which lets a long first line run underneath. Keep position: relative
+     (not static) so the button stays the positioning context for its own X strokes. */
+  .notification-stack .notification > .delete {
+    position: relative;
+    float: right;
+    /* Clear Bulma's absolute-mode offsets, which relative mode would re-apply. */
+    top: 0;
+    inset-inline-end: 0;
+    margin-left: 0.75em;
+  }
+  .session-ribbon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    /* No horizontal margin: the .box below is flush with the container's
+       padding, and any inset here leaves the ribbon visibly narrower than
+       every other block on the page. */
+    margin: 4px 0 0;
+    padding: 4px 12px;
+    border-radius: var(--bulma-radius);
+    background-color: var(--bulma-dark);
+    color: var(--bulma-grey-light);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .session-ribbon-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--bulma-success);
+    animation: session-ribbon-pulse 2s ease-in-out infinite;
+  }
+  @keyframes session-ribbon-pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 color-mix(in srgb, var(--bulma-success) 50%, transparent); }
+    50% { opacity: 0.55; box-shadow: 0 0 0 4px transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .session-ribbon-dot { animation: none; }
   }
   @media screen and (max-width: 1088px) {
-    .navbar-brand > .navbar-item > span {
+    /* Labels hide at this width, leaving the icon (now a Bulma .icon span) as the
+       item's only signal; the avatar slot is the signal for #current-user. */
+    .navbar-brand > .navbar-item > span:not(.singer-avatar):not(.icon) {
       display: none;
     }
-    .base-notification {
-      position: fixed;
+    /* Name hidden here; trim the trailing padding before the burger. */
+    #current-user {
+      padding-right: 0.5rem;
+    }
+    .notification-stack {
       width: 100%;
-      bottom: 5px;
       left: 0px;
       margin-left: 0px;
     }
     body {
       min-height: 120vh;
-    }
-    .navbar-menu.is-active {
-      position: absolute;
-      right: 0px;
     }
   }
 </style>
@@ -193,71 +887,235 @@
 
   {% if not blank_page %}
   <div class="container" style="padding: 5px; max-width: 900px;">
-    <nav class="navbar" role="navigation" aria-label="main navigation">
-      <div class="navbar-brand" id="brand" style="padding-left: 10px">
+    <nav class="navbar is-primary" role="navigation" aria-label="main navigation">
+      <div class="navbar-brand ml-0" id="brand">
         <a id="home" class="navbar-item" href="{{ url_for('home.home') }}">
-          <i class="icon icon-home-2" title="Home"></i>
+          <span class="icon"><i class="ph ph-house" title="{{ _('Home') }}"></i></span>
           {# MSG: Navigation link for the home page. #}
           <span>{% trans %}Home{% endtrans %}</span>
         </a>
 
         <a id="queue" class="navbar-item" href="{{ url_for('queue.queue') }}">
-          <i class="icon icon-list-numbered" title="Queue"></i>
+          <span class="icon"><i class="ph ph-queue" title="{{ _('Queue') }}"></i></span>
           {# MSG: Navigation link for the queue page. #}
           <span>{% trans %}Queue{% endtrans %}</span>
         </a>
-        <a id="search" class="navbar-item" href="{{ url_for('search.search') }}">
-          <i class="icon icon-search-1" title="Search"></i>
-          {# MSG: Navigation link for the search page add songs to the queue. #}
-          <span>{% trans %}Search{% endtrans %}</span>
+        <!-- The labels below are hidden under 1088px, so the icon is the only nav
+             signal a phone gets and the aria-label is the only accessible name.
+             Do not change these ids or hrefs: updateNavHighlight() derives the
+             active item from the first URL path segment. -->
+        <a id="browse" class="navbar-item" href="{{ url_for('files.browse') }}"
+          aria-label="{% trans %}Songs{% endtrans %}">
+          <span class="icon"><i class="ph ph-vinyl-record"></i></span>
+          {# MSG: Navigation link for the page listing songs already on this machine. #}
+          <span>{% trans %}Songs{% endtrans %}</span>
         </a>
-        <a id="browse" class="navbar-item" href="{{ url_for('files.browse') }}">
-          <i class="icon icon-folder-open-empty" title="Browse"></i>
-          {# MSG: Navigation link for the page where the user can add existing songs to the queue. #}
-          <span>{% trans %}Browse{% endtrans %}</span>
+        <a id="search" class="navbar-item" href="{{ url_for('search.search') }}"
+          aria-label="{% trans %}Add New{% endtrans %}">
+          <span class="icon"><i class="ph ph-music-notes-plus"></i></span>
+          {# MSG: Navigation link for the page used to get new songs into the library. #}
+          <span>{% trans %}Add New{% endtrans %}</span>
         </a>
+        {# The person item: "Join in" (green tint) until named, then the name,
+           set by JS from the cookie with no reload. #}
+        <a id="current-user" class="navbar-item has-text-success js-open-identity" href="#"
+          aria-label="{% trans %}Join in{% endtrans %}">
+          {# Avatar slot: the glyph fills the circle now; a later PR swaps in a photo. #}
+          <span class="singer-avatar"><i class="ph ph-user-circle"></i></span>
+          <span class="is-truncated">{% trans %}Join in{% endtrans %}</span>
+        </a>
+        {# Admin-only, shown only when a condition is active. Server renders the
+           initial count and colour; the socket keeps it live. #}
+        {% if is_admin() %}
+        {% set alerts = admin_alerts | default([]) %}
+        {% set alert_danger = alerts | selectattr('severity', 'equalto', 'danger') | list | length > 0 %}
+        <a id="alert-bell" class="navbar-item{% if not alerts %} is-hidden{% endif %}"
+          href="{{ base_path }}/settings#alerts"
+          {# MSG: Accessible label for the navbar bell linking to the admin alerts. #}
+          aria-label="{% trans %}Alerts{% endtrans %}">
+          {# Presence is the signal, colour the severity; detail lives on Settings. #}
+          <span class="icon"><i class="ph ph-bell {% if alert_danger %}has-text-danger{% else %}has-text-warning{% endif %}" title="{% trans %}Alerts{% endtrans %}"></i></span>
+        </a>
+        {% endif %}
         <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+          {# Bulma 1.x's burger needs four bars: the first two stack in the centre
+             and rotate into the close (X), the third and fourth are the top and
+             bottom lines. With three spans it renders only two visible bars. #}
+          <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
           <span aria-hidden="true"></span>
         </a>
       </div>
-      <div class="navbar-menu" id="menu">
+      {# One hamburger at every width. The brand burger toggles this panel, and
+         custom.css keeps the navbar in burger mode on desktop too, so the menu
+         is identical on a phone and a desktop. The main nav (Home, Queue, Songs,
+         Add New) stays in the bar; everything else lives here. The pages you act
+         on come first, then a divider and Info last as the "about this box" page. #}
+      <div class="navbar-menu mr-0" id="menu">
         <div class="navbar-end">
-          <a id="current-user" class="navbar-item is-hidden" href="#">
-            <i class="icon  icon-mic-1" title="Current user"></i>
-            <span></span>
+          <a id="rankings" class="navbar-item" href="{{ url_for('sessions.rankings') }}">
+            <span class="icon"><i class="ph ph-trophy"></i></span>
+            {# MSG: Menu link to the most-played songs and most active singers. #}
+            <span>{% trans %}Rankings{% endtrans %}</span>
           </a>
+          <a id="history" class="navbar-item" href="{{ url_for('sessions.history') }}">
+            <span class="icon"><i class="ph ph-clock-counter-clockwise"></i></span>
+            {# MSG: Menu link to the log of everything that has been sung. #}
+            <span>{% trans %}Play History{% endtrans %}</span>
+          </a>
+          {% if is_admin() %}
+          <a id="sessions" class="navbar-item" href="{{ url_for('sessions.sessions') }}">
+            <span class="icon"><i class="ph ph-calendar-dots"></i></span>
+            {# MSG: Menu link to the karaoke session management page, only shown to the host. #}
+            <span>{% trans %}Sessions{% endtrans %}</span>
+          </a>
+          <a id="singers" class="navbar-item" href="{{ url_for('singers.singers') }}">
+            <span class="icon"><i class="ph ph-microphone-stage"></i></span>
+            {# MSG: Menu link to the admin page listing singers, where they are merged and deleted. #}
+            <span>{% trans %}Singers{% endtrans %}</span>
+          </a>
+          {% if wifi_supported() %}
+          <a id="wifi" class="navbar-item" href="{{ url_for('wifi.wifi') }}">
+            <span class="icon"><i class="ph ph-wifi-high"></i></span>
+            {# MSG: Menu link to the Wi-Fi setup page, only shown on a Raspberry Pi. #}
+            <span>{% trans %}Wi-Fi{% endtrans %}</span>
+          </a>
+          {% endif %}
+          {% endif %}
+          <a id="settings" class="navbar-item" href="{{ url_for('settings.settings') }}">
+            <span class="icon"><i class="ph ph-gear"></i></span>
+            {# MSG: Menu link to the settings and host controls page. #}
+            <span>{% trans %}Settings{% endtrans %}</span>
+          </a>
+          <hr class="navbar-divider">
           <a id="info" class="navbar-item" href="{{ url_for('info.info') }}">
-            <i class="icon icon-info-circled-1" title="Info"></i>
-            <span>Pikaraoke</span>&nbsp;&nbsp;
+            <span class="icon"><i class="ph ph-info"></i></span>
+            {# MSG: Menu link to the page with the QR code to join and the system information. #}
+            <span>{% trans %}Info{% endtrans %}</span>
           </a>
         </div>
       </div>
     </nav>
 
-    {% if get_flashed_messages() %}
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-    <div id="notification" class="notification base-notification {{category}}">
-      <button id="notification-close" class="delete"></button>
-      <div class="flash">{{ message }}</div>
+    {% set session_name = active_session_name() or '' %}
+    {# Always in the DOM, hidden when empty, so setSessionRibbon() can show and
+       hide it rather than having to build it; the server settles only which
+       state it starts in. An auto-started session has no name and so shows no
+       ribbon, which is why this turns on the name rather than on has_session. #}
+    <div class="session-ribbon{% if not session_name %} is-hidden{% endif %}" id="session-ribbon"
+      {# MSG: Accessible label for the banner naming the karaoke session in progress. {name} is replaced with the session's name. #}
+      aria-label="{{ _('Current session: {name}').replace('{name}', session_name) }}"
+      title="{{ session_name }}">
+      <span class="session-ribbon-dot" aria-hidden="true"></span>
+      <span class="session-ribbon-text is-truncated">{{ session_name }}</span>
     </div>
-    {% endfor %}
-    {% endif %}
 
-    <!-- Alternate notification for js-fired notifications using showNotification -->
-    <div id="notification-alt" class="notification base-notification" style="display: none">
-      <button id="notification-close" class="delete"></button>
-      <div class="flash"></div>
+    <!-- Server flashes render into the same stack showNotification appends to. -->
+    <div id="notification-stack" class="notification-stack">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="notification mb-0 {{ category }}">
+        <button class="delete" aria-label="close"></button>
+        <div class="flash">{{ message }}</div>
+      </div>
+      {% endfor %}
     </div>
 
     <div class="box" style="margin-top: 5px;">
-      <header class="title">
+      {# Written once here rather than per page: the heading is chrome, and its
+         text is the same string the <title> tag uses. #}
+      <header class="block">
+        <div class="is-flex is-justify-content-space-between is-align-items-baseline is-gap-2">
+          <h1 class="title has-text-weight-normal mb-0">{% block heading %}{{ title }}{% endblock %}</h1>
+          {% block heading_action %}{% endblock %}
+        </div>
         {% block header %}{% endblock %}
       </header>
-      <div class="content">
-        {% block content %}
-        {% endblock %}
+      {% block content %}
+      {% endblock %}
+    </div>
+
+    {# Reusable text-prompt dialog, kept outside .box so SPA navigation (which
+       swaps only .box) cannot destroy it. Driven by promptForText(). #}
+    <div class="modal" id="text-prompt-modal">
+      <div class="modal-background"></div>
+      <div class="modal-card is-prose">
+        <header class="modal-card-head">
+          <p class="modal-card-title is-size-5 mb-0" id="text-prompt-title"></p>
+          <button class="delete text-prompt-cancel" aria-label="close"></button>
+        </header>
+        <section class="modal-card-body">
+          <p class="mb-3 is-hidden" id="text-prompt-message"></p>
+          <div class="field">
+            <label class="label is-hidden" id="text-prompt-label" for="text-prompt-input"></label>
+            <div class="control">
+              <input id="text-prompt-input" class="input" type="text" autocomplete="off">
+            </div>
+            <p class="help is-hidden" id="text-prompt-help"></p>
+          </div>
+          {# Shown only by the identity dialog, to claim a name or log in to one. #}
+          <div class="field is-hidden" id="text-prompt-password-field">
+            <label class="label" id="text-prompt-password-label" for="text-prompt-password"></label>
+            <div class="control has-icons-right">
+              <input id="text-prompt-password" class="input" type="password" autocomplete="current-password">
+              {# MSG: Tooltip for the icon that shows or hides the typed password. #}
+              <span class="icon is-right input-reveal" role="button" tabindex="-1" title="{% trans %}Show or hide the password{% endtrans %}">
+                <i class="ph ph-eye"></i>
+              </span>
+            </div>
+            <p class="help is-hidden" id="text-prompt-password-help"></p>
+            <p class="help is-danger is-hidden" id="text-prompt-password-error"></p>
+          </div>
+          {# Shown only by the identity dialog in profile mode. #}
+          <div class="field is-hidden" id="text-prompt-language-field">
+            <label class="label" id="text-prompt-language-label" for="text-prompt-language"></label>
+            <div class="control">
+              <div class="select is-fullwidth">
+                <select id="text-prompt-language"></select>
+              </div>
+            </div>
+          </div>
+          {# Legend for the red asterisk on required labels; shown only by the identity dialog. #}
+          <p class="help is-hidden" id="text-prompt-required-note"><span class="has-text-danger">*</span> {% trans %}Required{% endtrans %}</p>
+        </section>
+        <footer class="modal-card-foot is-justify-content-flex-end">
+          {# Left-pushed by mr-auto. A default (dark) button with green text and icon
+             -- the same success green as the "Join in" state logout returns you to --
+             so it reads as a button, distinct from the plain Cancel. Profile mode only. #}
+          <button class="button has-text-success is-hidden mr-auto" id="text-prompt-secondary"></button>
+          <button class="button text-prompt-cancel">{% trans %}Cancel{% endtrans %}</button>
+          <button class="button is-primary" id="text-prompt-ok">{% trans %}Save{% endtrans %}</button>
+        </footer>
+      </div>
+    </div>
+
+    {# Reusable confirm dialog, the yes/no companion to the text prompt and kept
+       outside .box for the same reason. Driven by confirmAction(). #}
+    <div class="modal" id="confirm-modal">
+      <div class="modal-background"></div>
+      <div class="modal-card is-prose">
+        <header class="modal-card-head">
+          <p class="modal-card-title is-size-5 mb-0" id="confirm-title"></p>
+          <button class="delete confirm-cancel" aria-label="close"></button>
+        </header>
+        <section class="modal-card-body">
+          <p id="confirm-message" class="is-hidden"></p>
+          {# Set apart from the question so an action with no going back reads as
+             one before the button is pressed. Text in its own span so the helper
+             rewrites it without dropping the icon. #}
+          <p id="confirm-warning" class="is-hidden has-text-danger has-text-weight-medium mt-4 is-flex is-align-items-center is-gap-2">
+            <span class="icon"><i class="ph ph-warning" aria-hidden="true"></i></span>
+            <span id="confirm-warning-text"></span>
+          </p>
+        </section>
+        <footer class="modal-card-foot is-justify-content-flex-end">
+          <button class="button confirm-cancel">{% trans %}Cancel{% endtrans %}</button>
+          {# Icon and label set by confirmAction(). #}
+          <button class="button" id="confirm-ok">
+            <span class="icon is-hidden" id="confirm-ok-icon"><i class="ph" aria-hidden="true"></i></span>
+            <span id="confirm-ok-text"></span>
+          </button>
+        </footer>
       </div>
     </div>
   </div>

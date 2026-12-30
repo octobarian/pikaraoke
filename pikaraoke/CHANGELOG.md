@@ -1,5 +1,106 @@
 # Changelog
 
+## [1.23.0](https://github.com/vicwomg/pikaraoke/compare/1.22.0...1.23.0) (2026-08-28)
+
+
+### Features
+
+* set the admin password without restarting ([#896](https://github.com/vicwomg/pikaraoke/issues/896)) ([6b3cae8](https://github.com/vicwomg/pikaraoke/commit/6b3cae8fd53d460271197f2ccff1c8b981519c48))
+
+
+### Bug Fixes
+
+* block background music path traversal ([#884](https://github.com/vicwomg/pikaraoke/issues/884)) ([c445870](https://github.com/vicwomg/pikaraoke/commit/c4458707a5c175969098aed653f7dbdc33377eb1))
+* default download format ([#883](https://github.com/vicwomg/pikaraoke/issues/883)) ([780c55d](https://github.com/vicwomg/pikaraoke/commit/780c55d7b81f6c1e0bf984736489f52fb6e9fecc))
+* give headings a consistent scale and a single owner ([#891](https://github.com/vicwomg/pikaraoke/issues/891)) ([8872a32](https://github.com/vicwomg/pikaraoke/commit/8872a32a7315fff205e077d6e95f4a6490f9d824))
+* loosen exact pins so Dependabot can resolve ([#882](https://github.com/vicwomg/pikaraoke/issues/882)) ([ca26647](https://github.com/vicwomg/pikaraoke/commit/ca26647ae2e40788349c7565479265c31d4f5894))
+* put the download bar on one honest scale ([#889](https://github.com/vicwomg/pikaraoke/issues/889)) ([1f315b8](https://github.com/vicwomg/pikaraoke/commit/1f315b8eadec679b746152a04768cfe1ca277285))
+* rename a song to another case without refusing ([#905](https://github.com/vicwomg/pikaraoke/issues/905)) ([d088faa](https://github.com/vicwomg/pikaraoke/commit/d088faa5f8a01f3cf4945295287b233fae5256ae))
+* require POST for the host-only routes that change state ([#886](https://github.com/vicwomg/pikaraoke/issues/886)) ([5af2de0](https://github.com/vicwomg/pikaraoke/commit/5af2de08c3686bdd973282f978abea721077c693))
+* require POST for the playback control routes ([#895](https://github.com/vicwomg/pikaraoke/issues/895)) ([4bf9215](https://github.com/vicwomg/pikaraoke/commit/4bf921510e10b2bb8ccd9c251b13e7532bbc8060))
+* resolve previews under the android client ([#910](https://github.com/vicwomg/pikaraoke/issues/910)) ([3d73fb5](https://github.com/vicwomg/pikaraoke/commit/3d73fb53c791152bfac915db56381dc4c7dd64a5))
+* set SameSite and HttpOnly on the admin cookie ([#885](https://github.com/vicwomg/pikaraoke/issues/885)) ([cccd1ee](https://github.com/vicwomg/pikaraoke/commit/cccd1ee27f0927b7e85392a35170f0eb3067ffaf))
+* stop a raced rename overwriting a song ([#907](https://github.com/vicwomg/pikaraoke/issues/907)) ([a7ca0b1](https://github.com/vicwomg/pikaraoke/commit/a7ca0b1f2ea13a68564e28c8c6dad49f286a119a))
+* stop the batch renamer dropping YouTube ids ([#906](https://github.com/vicwomg/pikaraoke/issues/906)) ([4a525a1](https://github.com/vicwomg/pikaraoke/commit/4a525a13570a62aa14e6513aa4a5c3973ea53399))
+
+
+### Performance Improvements
+
+* read config.ini once, not on every get ([#901](https://github.com/vicwomg/pikaraoke/issues/901)) ([701c094](https://github.com/vicwomg/pikaraoke/commit/701c094c28de3618f74e13f54ca3560733b9ea28))
+
+
+### Documentation
+
+* fix the dead links in the README ([#897](https://github.com/vicwomg/pikaraoke/issues/897)) ([8901fdc](https://github.com/vicwomg/pikaraoke/commit/8901fdce07c267a975ed6dd862860af21736aa09))
+* refresh the README screenshots and note session management ([#890](https://github.com/vicwomg/pikaraoke/issues/890)) ([f7d40e7](https://github.com/vicwomg/pikaraoke/commit/f7d40e7fd93776d4b06f5057cd504c31ad28c68f))
+
+## [1.22.0](https://github.com/vicwomg/pikaraoke/compare/1.21.0...1.22.0) (2026-08-19)
+
+
+### Features
+
+* add keep awake toggle to the info page ([#862](https://github.com/vicwomg/pikaraoke/issues/862)) ([272ccc7](https://github.com/vicwomg/pikaraoke/commit/272ccc7fe95a53c2b7cf30d00672b82a3081d565))
+* folder browsing ([#866](https://github.com/vicwomg/pikaraoke/issues/866)) ([eb08c30](https://github.com/vicwomg/pikaraoke/commit/eb08c30e5cf216012358995e1179d4988b49bd66))
+* KJ mode for queuing on behalf of singers ([#857](https://github.com/vicwomg/pikaraoke/issues/857)) ([cced6f9](https://github.com/vicwomg/pikaraoke/commit/cced6f993659a851b27f999e27186fa5cb5fba3a))
+* make iTunes scores out of 100 ([#872](https://github.com/vicwomg/pikaraoke/issues/872)) ([5631bb7](https://github.com/vicwomg/pikaraoke/commit/5631bb7dabeaa01824b18923e7ac9289104af090))
+* rename song from queue and fix renaming bugs ([#865](https://github.com/vicwomg/pikaraoke/issues/865)) ([b74458b](https://github.com/vicwomg/pikaraoke/commit/b74458b8832ae25d73c027f1d1431bb7fa3c54d8))
+* separate song library search from YouTube search ([#853](https://github.com/vicwomg/pikaraoke/issues/853)) ([20b18fc](https://github.com/vicwomg/pikaraoke/commit/20b18fcf0420c306a252c40350b0f6441f1c8968)), closes [#851](https://github.com/vicwomg/pikaraoke/issues/851) [#146](https://github.com/vicwomg/pikaraoke/issues/146)
+* Session Management and Play History ([#845](https://github.com/vicwomg/pikaraoke/issues/845)) ([f494a4e](https://github.com/vicwomg/pikaraoke/commit/f494a4e1fc1105de56b5de1d0c8253cc63f5d14e))
+* windows inno installer ([#859](https://github.com/vicwomg/pikaraoke/issues/859)) ([95da410](https://github.com/vicwomg/pikaraoke/commit/95da410355c3e41ffd99f7a69bc1649b855dc82e))
+
+
+### Bug Fixes
+
+* bracketed title suggestion score ([#876](https://github.com/vicwomg/pikaraoke/issues/876)) ([64eff7e](https://github.com/vicwomg/pikaraoke/commit/64eff7e9eb52d1464395dcfa54c25a7f02e3299d))
+* direct download queue checkbox ([#850](https://github.com/vicwomg/pikaraoke/issues/850)) ([e947ca7](https://github.com/vicwomg/pikaraoke/commit/e947ca759f0481cdfc36461204764d7849cabed5)), closes [#824](https://github.com/vicwomg/pikaraoke/issues/824)
+* drop buildkit cache mounts for legacy docker builders ([#855](https://github.com/vicwomg/pikaraoke/issues/855)) ([1c4d170](https://github.com/vicwomg/pikaraoke/commit/1c4d170e758fa6e8d009767a0468103c16ed1071))
+* guarantee h264 for high quality downloads ([#868](https://github.com/vicwomg/pikaraoke/issues/868)) ([906694a](https://github.com/vicwomg/pikaraoke/commit/906694acae7aa01963ec30bb890fd133ec2bf350))
+* queue songs with a POST rather than a GET link ([#879](https://github.com/vicwomg/pikaraoke/issues/879)) ([2e2ecbb](https://github.com/vicwomg/pikaraoke/commit/2e2ecbb474b9d05d35251dea059fa6063546546c))
+* rank the fair queue by turns taken this session ([#873](https://github.com/vicwomg/pikaraoke/issues/873)) ([ccd3a59](https://github.com/vicwomg/pikaraoke/commit/ccd3a597aacb1c2e2de6303bb16447e0a877204c))
+* replace deprecated -vsync with -fps_mode for ffmpeg 9.0 compatibility ([#861](https://github.com/vicwomg/pikaraoke/issues/861)) ([3d6f30d](https://github.com/vicwomg/pikaraoke/commit/3d6f30dc7368857212351c9ea9f66ecd70f16cb7))
+* retry failed downloads without blocking the queue ([#869](https://github.com/vicwomg/pikaraoke/issues/869)) ([89d7ef9](https://github.com/vicwomg/pikaraoke/commit/89d7ef9f4e8b59196584daa5b8bcfda7ed5b59d1))
+* session times display in UTC under docker ([#875](https://github.com/vicwomg/pikaraoke/issues/875)) ([ecf5a5e](https://github.com/vicwomg/pikaraoke/commit/ecf5a5eb3f13dba4e8e7740e2a5901f1915c8a59))
+* sync uv.lock during release-please runs ([#852](https://github.com/vicwomg/pikaraoke/issues/852)) ([01b3179](https://github.com/vicwomg/pikaraoke/commit/01b3179c670b93fd6c8e285f5c5ec79ddc8476e3))
+* verify preview stream URLs before handing them to the browser ([#864](https://github.com/vicwomg/pikaraoke/issues/864)) ([46ec7fe](https://github.com/vicwomg/pikaraoke/commit/46ec7fe125743f80f889d1143b0e5ae6faac696f))
+* youtube preview hls manifest ([#860](https://github.com/vicwomg/pikaraoke/issues/860)) ([862048c](https://github.com/vicwomg/pikaraoke/commit/862048c95525c6271379252701adade8d73b589d))
+
+## [1.21.0](https://github.com/vicwomg/pikaraoke/compare/1.20.0...1.21.0) (2026-07-21)
+
+
+### Features
+
+* add subpath support for reverse proxy deployments ([#819](https://github.com/vicwomg/pikaraoke/issues/819)) ([1a23c0a](https://github.com/vicwomg/pikaraoke/commit/1a23c0a10cc7376daf32d4d834b116bf21f7aa8a))
+* CLI parameter to skip yt-dlp upgrade check ([#846](https://github.com/vicwomg/pikaraoke/issues/846)) ([3a07c76](https://github.com/vicwomg/pikaraoke/commit/3a07c7676f3c191760fea80d704a1e919bd5d00d))
+
+
+### Bug Fixes
+
+* annoying linting error ([#847](https://github.com/vicwomg/pikaraoke/issues/847)) ([ddd7dc5](https://github.com/vicwomg/pikaraoke/commit/ddd7dc5bf39786d3de0215fe64e050657bdf95e2))
+* i18n inline js escaping ([#844](https://github.com/vicwomg/pikaraoke/issues/844)) ([b0dec6a](https://github.com/vicwomg/pikaraoke/commit/b0dec6a1df395b3df9f6a455b23f1879b8c732dc)), closes [#843](https://github.com/vicwomg/pikaraoke/issues/843)
+* server 500 error for invalid password ([#841](https://github.com/vicwomg/pikaraoke/issues/841)) ([ef6cc37](https://github.com/vicwomg/pikaraoke/commit/ef6cc3756ed9e625fe575b75b052dc7ab5632832))
+
+## [1.20.0](https://github.com/vicwomg/pikaraoke/compare/1.19.0...1.20.0) (2026-07-08)
+
+
+### Features
+
+* auto translate workflow and all missing translations rectified ([#803](https://github.com/vicwomg/pikaraoke/issues/803)) ([6618103](https://github.com/vicwomg/pikaraoke/commit/66181033988d3aeec39d9c8b7b0187a4de4fac3c))
+* clean YouTube filenames for display and fix filename renaming to preserve YouTube provenance ([#794](https://github.com/vicwomg/pikaraoke/issues/794)) ([f71c14d](https://github.com/vicwomg/pikaraoke/commit/f71c14d68724caedc80373f6a641fe86aa25fb6f))
+* experimental microphone passthrough ([#818](https://github.com/vicwomg/pikaraoke/issues/818)) ([390ade1](https://github.com/vicwomg/pikaraoke/commit/390ade1877a116ec7864335a548125815f34a97f)), closes [#242](https://github.com/vicwomg/pikaraoke/issues/242)
+* keep awake headless ([#835](https://github.com/vicwomg/pikaraoke/issues/835)) ([46919d2](https://github.com/vicwomg/pikaraoke/commit/46919d2b2731595b5f08d8817b327620c2c6c09b))
+* replace lastfm with itunes on song edit page and improve UI ([#804](https://github.com/vicwomg/pikaraoke/issues/804)) ([617a0f0](https://github.com/vicwomg/pikaraoke/commit/617a0f0569bd2852c00ffde25b12968f55a5f1ca))
+* sqllite song database ([aa61b5a](https://github.com/vicwomg/pikaraoke/commit/aa61b5ac5a0e123d1bac4a80a408c54036c1d2ca))
+
+
+### Bug Fixes
+
+* add admin security around edit, delete and addrandom routes ([#802](https://github.com/vicwomg/pikaraoke/issues/802)) ([f28d9f6](https://github.com/vicwomg/pikaraoke/commit/f28d9f688ca3881738651dc640499c7840f6c6ba))
+* move import requests to remove monkey patch warning ([#807](https://github.com/vicwomg/pikaraoke/issues/807)) ([e7bc348](https://github.com/vicwomg/pikaraoke/commit/e7bc348a61ca9db0d692bf24d294a164f9757757))
+* preserve committed iOS IME text when submitting search ([#811](https://github.com/vicwomg/pikaraoke/issues/811)) ([f452997](https://github.com/vicwomg/pikaraoke/commit/f452997ccda5ff516fb28fd8a09c338cb58bb8ca)), closes [#810](https://github.com/vicwomg/pikaraoke/issues/810)
+* prevent CJK characters from being stripped from YouTube filenames ([#806](https://github.com/vicwomg/pikaraoke/issues/806)) ([e0fbeab](https://github.com/vicwomg/pikaraoke/commit/e0fbeab95d2fd5ca657e433a22bbf82366d52586))
+* use per-port QR code filename for multi-instance setups ([#839](https://github.com/vicwomg/pikaraoke/issues/839)) ([4a5cc98](https://github.com/vicwomg/pikaraoke/commit/4a5cc98677d44c4b3e3f3a6dc8fe0e6f13a29b75))
+* windows installer hangs on winget list ([#815](https://github.com/vicwomg/pikaraoke/issues/815)) ([15f95d6](https://github.com/vicwomg/pikaraoke/commit/15f95d6dd52713df636245d73583b8cb2b7e86fe))
+
 ## [1.19.0](https://github.com/vicwomg/pikaraoke/compare/1.18.4...1.19.0) (2026-03-11)
 
 

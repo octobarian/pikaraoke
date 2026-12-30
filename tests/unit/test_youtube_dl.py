@@ -2,16 +2,37 @@
 
 import subprocess
 import sys
-from unittest.mock import MagicMock, PropertyMock, patch
+from unittest.mock import patch
 
 import pytest
 
 from pikaraoke.lib.youtube_dl import (
+    PATH_PREFIX,
+    POSTPROCESS_PREFIX,
+    PROGRESS_PREFIX,
+    SIZE_PREFIX,
     build_ytdl_download_command,
     get_youtube_id_from_url,
     get_youtubedl_version,
     upgrade_youtubedl,
 )
+
+
+@pytest.fixture(autouse=True)
+def _module_ytdlp_command():
+    """Pin yt-dlp invocation to the module so command assertions stay hermetic.
+
+    Binary resolution is covered in test_ytdlp_binary; here every call must see
+    the pinned-module command regardless of what sits in the real data dir.
+    """
+    with (
+        patch(
+            "pikaraoke.lib.youtube_dl.ytdlp_command",
+            return_value=[sys.executable, "-m", "yt_dlp"],
+        ),
+        patch("pikaraoke.lib.youtube_dl.ensure_ytdlp_binary", return_value=(None, False)),
+    ):
+        yield
 
 
 class TestGetYoutubeIdFromUrl:
@@ -32,16 +53,30 @@ class TestGetYoutubeIdFromUrl:
         url = "https://youtu.be/dQw4w9WgXcQ"
         assert get_youtube_id_from_url(url) == "dQw4w9WgXcQ"
 
-    def test_url_with_extra_params(self):
-        """Test parsing URL with additional parameters after ?."""
-        # Note: current implementation only strips params after second ?
-        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ?extra=param"
+    def test_url_with_trailing_params(self):
+        """Test that params after the video ID are stripped."""
+        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ&pp=ygUHa2FyYW9rZQ%3D%3D"
+        assert get_youtube_id_from_url(url) == "dQw4w9WgXcQ"
+
+    def test_url_with_leading_params(self):
+        """Test parsing when v= is not the first query parameter."""
+        url = "https://www.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ"
         assert get_youtube_id_from_url(url) == "dQw4w9WgXcQ"
 
     def test_short_url_with_params(self):
         """Test parsing short URL with parameters."""
         url = "https://youtu.be/dQw4w9WgXcQ?t=30"
         assert get_youtube_id_from_url(url) == "dQw4w9WgXcQ"
+
+    def test_short_url_with_tracking_params(self):
+        """Test parsing share-style short URL with tracking params."""
+        url = "https://youtu.be/dQw4w9WgXcQ?si=abcdefghijkl"
+        assert get_youtube_id_from_url(url) == "dQw4w9WgXcQ"
+
+    def test_malformed_id_returns_none(self):
+        """Test that a value which isn't a valid 11-char ID is rejected."""
+        url = "https://www.youtube.com/watch?v=dQw4w9WgXcQ?extra=param"
+        assert get_youtube_id_from_url(url) is None
 
     def test_invalid_url_returns_none(self):
         """Test that invalid URL returns None."""
@@ -76,7 +111,11 @@ class TestBuildYtdlDownloadCommand:
 
     @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
     def test_high_quality_format(self, mock_js):
-        """Test that high quality uses correct format string."""
+        """Test that high quality uses correct format string.
+
+        The codec filter is the guard: ext!=webm admits AV1, which would then be
+        transcoded on every playback rather than stream-copied.
+        """
         cmd = build_ytdl_download_command(
             video_url="https://www.youtube.com/watch?v=test123",
             download_path="/songs",
@@ -84,18 +123,71 @@ class TestBuildYtdlDownloadCommand:
         )
         format_idx = cmd.index("-f") + 1
         assert "bestvideo" in cmd[format_idx]
+        assert "vcodec^=avc1" in cmd[format_idx]
         assert "1080" in cmd[format_idx]
 
     @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
     def test_standard_quality_format(self, mock_js):
-        """Test that standard quality uses mp4 format."""
+        """Standard quality is DASH too, just capped lower.
+
+        A bare "mp4" would select the best pre-merged format, which YouTube refuses
+        far more often than it refuses the separate video and audio streams.
+        """
         cmd = build_ytdl_download_command(
             video_url="https://www.youtube.com/watch?v=test123",
             download_path="/songs",
             high_quality=False,
         )
         format_idx = cmd.index("-f") + 1
-        assert cmd[format_idx] == "mp4"
+        assert cmd[format_idx] != "mp4"
+        assert "bestvideo" in cmd[format_idx]
+        assert "vcodec^=avc1" in cmd[format_idx]
+        assert "720" in cmd[format_idx]
+
+    @pytest.mark.parametrize("high_quality, height", [(True, 1080), (False, 720)])
+    @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
+    def test_pre_merged_fallback_honours_the_cap_before_giving_up_on_it(
+        self, mock_js, high_quality, height
+    ):
+        """A video with no avc1 DASH pair still has to respect the height cap.
+
+        -S sorts on resolution, so an uncapped fallback would pick a 1080p HLS variant.
+        The uncapped tier stays last so selection can never fail outright, and every
+        pre-merged tier requires an audio track so it cannot land on a video-only format.
+        """
+        cmd = build_ytdl_download_command(
+            video_url="https://www.youtube.com/watch?v=test123",
+            download_path="/songs",
+            high_quality=high_quality,
+        )
+        tiers = cmd[cmd.index("-f") + 1].split("/")
+        assert tiers[1] == f"bestvideo[vcodec^=avc1][height<={height}]+bestaudio"
+        assert tiers[2] == f"best[ext!=webm][height<={height}][acodec!=none]"
+        assert tiers[3] == "best[ext!=webm][acodec!=none]"
+
+    @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
+    def test_progress_templates(self, mock_js):
+        """The download panel reads these templates, not yt-dlp's prose."""
+        cmd = build_ytdl_download_command(
+            video_url="https://www.youtube.com/watch?v=test123",
+            download_path="/songs",
+        )
+        assert "--newline" in cmd
+        templates = [cmd[i + 1] for i, arg in enumerate(cmd) if arg == "--progress-template"]
+        assert len(templates) == 2
+        download, postprocess = templates
+        assert download.startswith(f"download:{PROGRESS_PREFIX}")
+        # The discriminator for which pass of a "+" selector is running.
+        assert "%(info.vcodec)s" in download
+        assert postprocess == f"postprocess:{POSTPROCESS_PREFIX}%(progress.postprocessor)s"
+        prints = [cmd[i + 1] for i, arg in enumerate(cmd) if arg == "--print"]
+        # Both formats' sizes, printed before the first byte; no progress line carries them.
+        size = next(p for p in prints if p.startswith(f"before_dl:{SIZE_PREFIX}"))
+        assert "requested_formats" in size
+        # The final path, printed after the move so DownloadManager need not scan for it.
+        assert f"after_move:{PATH_PREFIX}%(filepath)s" in prints
+        # --print implies --quiet, which silences every progress line above it.
+        assert "--no-quiet" in cmd
 
     @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
     def test_with_proxy(self, mock_js):
@@ -164,15 +256,15 @@ class TestBuildYtdlDownloadCommand:
         assert cmd[sort_idx] == "vcodec:h264"
 
     @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
-    def test_url_is_last_argument(self, mock_js):
-        """Test that video URL is always the last argument."""
+    def test_url_is_last_argument_after_end_of_options(self, mock_js):
+        """Test that video URL is always the last argument preceded by --."""
         cmd = build_ytdl_download_command(
             video_url="https://www.youtube.com/watch?v=test123",
             download_path="/songs",
             youtubedl_proxy="http://proxy:8080",
             additional_args="--no-playlist",
         )
-        assert cmd[-1] == "https://www.youtube.com/watch?v=test123"
+        assert cmd[-2:] == ["--", "https://www.youtube.com/watch?v=test123"]
 
 
 class TestGetYoutubedlVersion:
@@ -207,14 +299,12 @@ class TestUpgradeYoutubedl:
         error = subprocess.CalledProcessError(1, "yt-dlp", pip_message)
         error.output = pip_message
 
-        with patch(
-            "pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2024.02.01"
-        ), patch("shutil.which", return_value=None), patch(
-            "subprocess.check_output"
-        ) as mock_check, patch(
-            "pikaraoke.lib.youtube_dl.sys.prefix", "/venv"
-        ), patch(
-            "pikaraoke.lib.youtube_dl.sys.base_prefix", "/different"
+        with (
+            patch("pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2024.02.01"),
+            patch("shutil.which", return_value=None),
+            patch("subprocess.check_output") as mock_check,
+            patch("pikaraoke.lib.youtube_dl.sys.prefix", "/venv"),
+            patch("pikaraoke.lib.youtube_dl.sys.base_prefix", "/different"),
         ):
             # First call raises error suggesting pip, second call succeeds
             mock_check.side_effect = [error, b"Successfully installed yt-dlp"]
@@ -234,14 +324,12 @@ class TestUpgradeYoutubedl:
         error = subprocess.CalledProcessError(1, "yt-dlp", pip_message)
         error.output = pip_message
 
-        with patch(
-            "pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2024.02.01"
-        ), patch("shutil.which", return_value=None), patch(
-            "subprocess.check_output"
-        ) as mock_check, patch(
-            "pikaraoke.lib.youtube_dl.sys.prefix", "/usr"
-        ), patch(
-            "pikaraoke.lib.youtube_dl.sys.base_prefix", "/usr"
+        with (
+            patch("pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2024.02.01"),
+            patch("shutil.which", return_value=None),
+            patch("subprocess.check_output") as mock_check,
+            patch("pikaraoke.lib.youtube_dl.sys.prefix", "/usr"),
+            patch("pikaraoke.lib.youtube_dl.sys.base_prefix", "/usr"),
         ):
             # First call raises error suggesting pip, second call succeeds
             mock_check.side_effect = [error, b"Successfully installed yt-dlp"]
@@ -262,3 +350,74 @@ class TestUpgradeYoutubedl:
             result = upgrade_youtubedl()
             assert result == "2024.01.01"
             mock_version.assert_called_once_with()
+
+    def test_fresh_binary_download_skips_redundant_self_update(self):
+        """A just-downloaded binary is already current, so `-U` is not run."""
+        with (
+            patch(
+                "pikaraoke.lib.youtube_dl.ensure_ytdlp_binary",
+                return_value=("/data/yt-dlp", True),
+            ),
+            patch("pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2026.08.19"),
+            patch("subprocess.check_output") as mock_check,
+        ):
+            result = upgrade_youtubedl()
+
+            assert result == "2026.08.19"
+            mock_check.assert_not_called()
+
+    def test_managed_binary_self_update_succeeds_without_pip(self):
+        """An existing binary's `-U` is the whole upgrade; pip is never touched."""
+        with (
+            patch(
+                "pikaraoke.lib.youtube_dl.ensure_ytdlp_binary",
+                return_value=("/data/yt-dlp", False),
+            ),
+            patch("pikaraoke.lib.youtube_dl.ytdlp_command", return_value=["/data/yt-dlp"]),
+            patch("pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2026.09.01"),
+            patch(
+                "subprocess.check_output", return_value=b"Updating to 2026.09.01 ..."
+            ) as mock_check,
+        ):
+            result = upgrade_youtubedl()
+
+            assert result == "2026.09.01"
+            # Only the -U call; no pip fallback.
+            assert mock_check.call_count == 1
+            assert mock_check.call_args_list[0][0][0] == ["/data/yt-dlp", "-U"]
+
+    def test_managed_binary_self_update_failure_does_not_fall_back_to_pip(self):
+        """A non-zero exit from the binary is a real failure, not a pip signal."""
+        error = subprocess.CalledProcessError(1, "yt-dlp", b"ERROR: unable to download")
+        error.output = b"ERROR: unable to download"
+        with (
+            patch(
+                "pikaraoke.lib.youtube_dl.ensure_ytdlp_binary",
+                return_value=("/data/yt-dlp", False),
+            ),
+            patch("pikaraoke.lib.youtube_dl.ytdlp_command", return_value=["/data/yt-dlp"]),
+            patch("pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2026.08.19"),
+            patch("subprocess.check_output", side_effect=error) as mock_check,
+        ):
+            result = upgrade_youtubedl()
+
+            assert result == "2026.08.19"
+            assert mock_check.call_count == 1
+
+    def test_managed_binary_already_up_to_date(self):
+        """`-U` reporting up to date returns the current version, no pip."""
+        with (
+            patch(
+                "pikaraoke.lib.youtube_dl.ensure_ytdlp_binary",
+                return_value=("/data/yt-dlp", False),
+            ),
+            patch("pikaraoke.lib.youtube_dl.ytdlp_command", return_value=["/data/yt-dlp"]),
+            patch("pikaraoke.lib.youtube_dl.get_youtubedl_version", return_value="2026.09.01"),
+            patch(
+                "subprocess.check_output", return_value=b"yt-dlp is up to date (2026.09.01)"
+            ) as mock_check,
+        ):
+            result = upgrade_youtubedl()
+
+            assert result == "2026.09.01"
+            assert mock_check.call_count == 1

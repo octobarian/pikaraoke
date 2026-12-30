@@ -1,23 +1,18 @@
+import logging
 import os
 import re
-import time
 import unicodedata
 
 import flask_babel
-from flask import (
-    jsonify,
-    redirect,
-    render_template,
-    render_template_string,
-    request,
-    url_for,
-)
+from flask import Response, jsonify, render_template, render_template_string, request
 from flask_paginate import Pagination
 from flask_smorest import Blueprint
 from marshmallow import Schema, fields
 
-from pikaraoke.lib.current_app import get_karaoke_instance, get_site_name, is_admin
-from pikaraoke.lib.metadata_parser import clear_song_name_cache, get_song_correct_name
+from pikaraoke.karaoke import SongInUseError
+from pikaraoke.lib.current_app import get_karaoke_instance, get_site_name
+from pikaraoke.lib.metadata_parser import get_song_correct_name, youtube_id_suffix
+from pikaraoke.lib.song_manager import rename_collides
 
 _ = flask_babel.gettext
 
@@ -42,23 +37,23 @@ table_lines_template = """
 
 {% for song in songs %}
 <tr>
-    <td class="vertical-align-middle col-num px-2">{{ loop.index + skip }}</td>
-    <td class="vertical-align-middle col-old-name px-1 old-name">{{ filename_from_path(song.file) }}</td>
-    <td class="vertical-align-middle col-new-name pr-0"><input class="input new-name
+    <td class="is-vcentered col-num px-2">{{ loop.index + skip }}</td>
+    <td class="is-vcentered col-old-name px-1 old-name">{{ song.name }}</td>
+    <td class="is-vcentered col-new-name pr-0"><input class="input is-small new-name
         {% if song.correct_name and song.is_equal %}
             is-success
         {% elif song.correct_name and not song.is_equal %}
             is-warning
         {% else %}
             is-danger
-        {% endif %}" type="text" value="{{ song.correct_name or 'N/A' }}" data-new-name="{{ song.correct_name or 'N/A' }}" data-old-name="{{ filename_from_path(song.file) }}" /></td>
-    <td class="vertical-align-middle col-btn pr-2">
+        {% endif %}" type="text" value="{{ song.correct_name or 'N/A' }}" data-new-name="{{ song.correct_name or 'N/A' }}" data-old-name="{{ song.name }}" /></td>
+    <td class="is-vcentered col-btn pr-2">
     <div class="buttons are-small is-flex-wrap-nowrap">
-		  <a class="accept-change button has-text-weight-bold has-text-success is-small "
+		  <a class="accept-change button has-text-weight-bold has-text-success is-small"
     			href="#" data-old-name="{{ song.file }}"
 				title="{% trans %}Accept suggested name{% endtrans %}"
             {{ 'disabled' if song.is_equal or song.correct_name == none else '' }}>
-			  <i class="icon icon-ok"></i>
+			  <span class="icon"><i class="ph ph-check"></i></span>
         </a>
         </div>
     </td>
@@ -76,7 +71,7 @@ all_songs_template = """
 		</p>
 	</div>
 </div>
-<table id="results-table" class="songs-table">
+<table id="results-table" class="table is-striped songs-table">
 <tbody>
 {{ table_lines|safe }}
 </tbody>
@@ -86,7 +81,7 @@ all_songs_template = """
 
 songs_to_rename_template = """
 {% if page|int == 1 %}
-<table id="results-table" class="songs-table">
+<table id="results-table" class="table is-striped songs-table">
 <tbody>
 {% endif %}
 
@@ -105,7 +100,7 @@ songs_to_rename_template = """
 		</p>
 	</div>
 </div>
-<button id="load-more-songs" class="button is-fullwidth has-text-primary" data-page="{{ page }}" data-last-song-index="{{ song_index }}">{# MSG: Label of the button to load more songs #} {% trans %}Load more songs{% endtrans %}</button>
+<button id="load-more-songs" class="button is-fullwidth" data-page="{{ page }}" data-last-song-index="{{ song_index }}">{# MSG: Label of the button to load more songs #} {% trans %}Load more songs{% endtrans %}</button>
 """
 
 
@@ -125,16 +120,13 @@ def _names_match(name: str, correct_name: str | None) -> bool:
     return normalized_name == normalized_correct
 
 
-def _error_response(message: str) -> dict:
-    return {"success": False, "message": message, "categoryClass": "is-danger"}
+def _error(message: str) -> Response:
+    return jsonify({"success": False, "message": message, "categoryClass": "is-danger"})
 
 
 @batch_song_renamer_bp.route("/batch-song-renamer", methods=["GET"])
 def browse():
     """Batch song renamer page."""
-    if not is_admin():
-        return redirect(url_for("files.browse"))
-
     site_name = get_site_name()
     show_all_songs = request.args.get("show_all_songs") == "true"
 
@@ -153,16 +145,14 @@ def browse():
     )
 
 
-@batch_song_renamer_bp.route("/batch-song-renamer/get-all-songs/<int:page>", methods=["GET"])
+@batch_song_renamer_bp.route("/api/batch-song-renamer/get-all-songs/<int:page>", methods=["GET"])
 def get_all_songs(page):
     """Get all songs with suggested renames."""
-    if not is_admin():
-        return redirect(url_for("files.browse"))
-
     start_index = (page - 1) * RESULTS_PER_PAGE
 
     k = get_karaoke_instance()
     available_songs = k.song_manager.songs
+    artist_first = k.preferences.get_or_default("suggestion_name_order") == "artist_title"
 
     pagination = Pagination(
         css_framework="bulma",
@@ -175,10 +165,14 @@ def get_all_songs(page):
 
     songs = []
     for song in available_songs[start_index : start_index + RESULTS_PER_PAGE]:
-        song_name = k.song_manager.filename_from_path(song)
-        correct_name = get_song_correct_name(song_name, raw_filename=song)
+        song_name = k.song_manager.filename_from_path(song, tidy=False)
+        correct_name = get_song_correct_name(
+            song_name, raw_filename=song, artist_first=artist_first
+        )
         is_equal = _names_match(song_name, correct_name)
-        songs.append({"file": song, "correct_name": correct_name, "is_equal": is_equal})
+        songs.append(
+            {"file": song, "name": song_name, "correct_name": correct_name, "is_equal": is_equal}
+        )
 
     table_lines_html = render_template_string(table_lines_template, songs=songs, skip=start_index)
     html = render_template_string(
@@ -188,32 +182,34 @@ def get_all_songs(page):
     return jsonify({"html": html})
 
 
-@batch_song_renamer_bp.route("/batch-song-renamer/get-songs-to-rename", methods=["GET"])
+@batch_song_renamer_bp.route("/api/batch-song-renamer/get-songs-to-rename", methods=["GET"])
 @batch_song_renamer_bp.arguments(GetSongsToRenameQuery, location="query")
 def get_songs_to_rename(query):
     """Get songs that have rename suggestions different from their current name."""
-    if not is_admin():
-        return redirect(url_for("files.browse"))
-
     song_index = query["song_index"]
     page = query["page"]
 
     k = get_karaoke_instance()
     available_songs = k.song_manager.songs
+    artist_first = k.preferences.get_or_default("suggestion_name_order") == "artist_title"
 
     songs = []
     display_offset = page * RESULTS_PER_PAGE
 
     while len(songs) < RESULTS_PER_PAGE and song_index < len(available_songs):
         song = available_songs[song_index]
-        song_name = k.song_manager.filename_from_path(song)
-        correct_name = get_song_correct_name(song_name, raw_filename=song)
+        song_name = k.song_manager.filename_from_path(song, tidy=False)
+        correct_name = get_song_correct_name(
+            song_name, raw_filename=song, artist_first=artist_first
+        )
         song_index += 1
 
         if _names_match(song_name, correct_name):
             continue
 
-        songs.append({"file": song, "correct_name": correct_name, "is_equal": False})
+        songs.append(
+            {"file": song, "name": song_name, "correct_name": correct_name, "is_equal": False}
+        )
 
     table_lines_html = render_template_string(
         table_lines_template, songs=songs, skip=display_offset
@@ -225,49 +221,40 @@ def get_songs_to_rename(query):
     return jsonify({"html": html, "page": page + 1, "song_index": song_index})
 
 
-@batch_song_renamer_bp.route("/batch-song-renamer/rename-song", methods=["POST"])
+@batch_song_renamer_bp.route("/api/batch-song-renamer/rename-song", methods=["POST"])
 @batch_song_renamer_bp.arguments(RenameSongForm, location="form")
 def rename_song(form):
     """Rename a song file."""
     k = get_karaoke_instance()
-
-    if "new_name" not in form or "old_name" not in form:
-        # MSG: Message shown after trying to edit a song without specifying the filename.
-        return jsonify(_error_response(_("Error: No filename parameters were specified!")))
-
-    new_name = form["new_name"].strip()
     old_name = form["old_name"]
+    # The proposal is a display name. The YouTube id lives only in the
+    # filename, and nothing can recover it once a rename drops it.
+    new_name = form["new_name"].strip() + youtube_id_suffix(old_name)
 
-    if k.queue_manager.is_song_in_queue(old_name):
-        # MSG: Message shown after trying to edit a song that is in the queue.
-        return jsonify(
-            _error_response(
-                _("Error: Can't edit this song because it is in the current queue: ") + old_name
-            )
+    if k.is_song_in_use(old_name):
+        # MSG: Message shown after trying to edit a song that is queued or playing.
+        return _error(
+            _("Error: Can't edit this song because it is queued or playing: %s") % old_name
         )
 
-    file_extension = os.path.splitext(old_name)[1]
-    old_filename = k.song_manager.filename_from_path(old_name, remove_youtube_id=False)
-    new_full_path = os.path.join(k.song_manager.download_path, new_name + file_extension)
-    is_case_only_rename = old_filename.lower() == new_name.lower() and old_filename != new_name
-
-    # Block renaming to an existing file (unless it's just a case change)
-    if os.path.isfile(new_full_path) and not is_case_only_rename:
+    target = k.song_manager.rename_target(old_name, new_name)
+    if rename_collides(old_name, target):
         # MSG: Message shown after trying to rename a file to a name that already exists.
-        return jsonify(
-            _error_response(
-                _("Error renaming file: '%s' to '%s', Filename already exists")
-                % (old_name, new_name + file_extension)
-            )
+        return _error(
+            _("Error renaming file: '%s' to '%s', Filename already exists")
+            % (old_name, os.path.basename(target))
         )
 
-    if is_case_only_rename:
-        # Two-step rename for case-insensitive filesystems (e.g. Windows)
-        temp_name = f"{new_name}_temp_{int(time.time() * 1000)}"
-        k.song_manager.rename(old_name, temp_name)
-        temp_path = os.path.join(k.song_manager.download_path, temp_name + file_extension)
-        k.song_manager.rename(temp_path, new_name)
-    else:
-        k.song_manager.rename(old_name, new_name)
+    try:
+        new_path = k.rename_song(old_name, new_name)
+    except SongInUseError:
+        # MSG: Message shown when the song being renamed started playing mid-edit.
+        return _error(
+            _("This song started playing while you were editing it. Rename it when it finishes.")
+        )
+    except OSError as e:
+        logging.error(f"Error renaming file: {e}")
+        # MSG: Message shown after a rename failed. Followed by the system error.
+        return _error(_("Error renaming file: %s") % e)
 
-    return jsonify({"success": True, "new_file_name": new_full_path})
+    return jsonify({"success": True, "new_file_name": new_path})

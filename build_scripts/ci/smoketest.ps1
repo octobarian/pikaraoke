@@ -8,13 +8,13 @@ $ErrorActionPreference = "Stop"
 $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 
 Write-Host "Installing PiKaraoke for CI..."
-./build_scripts/install/install.ps1 -Confirm:$false -Local:$true
+./build_scripts/install/install.ps1 -NoConfirm -Local
 
 # Reload path again just in case installer updated it
 $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 
 Write-Host "Starting PiKaraoke in headless mode..."
-$proc = Start-Process pikaraoke -ArgumentList "--headless" -PassThru -RedirectStandardOutput output.log -RedirectStandardError error.log
+$proc = Start-Process pikaraoke -ArgumentList "--headless", "--skip-youtubedl-upgrade" -PassThru -RedirectStandardOutput output.log -RedirectStandardError error.log
 
 try {
     Write-Host "Waiting for PiKaraoke to initialize (max 30s)..."

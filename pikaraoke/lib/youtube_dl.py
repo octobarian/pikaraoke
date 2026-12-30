@@ -3,15 +3,31 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import shlex
 import subprocess
 import sys
+from dataclasses import dataclass
+from urllib.parse import parse_qs, urlparse
 
 from unidecode import unidecode
 
 from pikaraoke.lib.get_platform import get_installed_js_runtime
+from pikaraoke.lib.ytdlp_binary import ensure_ytdlp_binary, ytdlp_command
 
-yt_dlp_cmd = [sys.executable, "-m", "yt_dlp"]
+# YouTube video IDs are always exactly 11 characters
+YOUTUBE_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{11}")
+
+
+@dataclass
+class SearchResult:
+    """One YouTube search hit. Channel and duration may be empty."""
+
+    title: str
+    url: str
+    video_id: str
+    channel: str
+    duration: str  # formatted M:SS, not seconds
 
 
 def _js_runtime_args() -> list[str]:
@@ -30,7 +46,7 @@ def get_youtubedl_version() -> str:
         Version string of the installed yt-dlp or an error message.
     """
     try:
-        cmd = yt_dlp_cmd + ["--version"]
+        cmd = ytdlp_command() + ["--version"]
         return subprocess.check_output(cmd).strip().decode("utf8")
     except (subprocess.CalledProcessError, FileNotFoundError, PermissionError) as e:
         logging.warning(f"Could not get yt-dlp version: {e}")
@@ -43,7 +59,12 @@ def get_youtubedl_version() -> str:
 def get_youtube_id_from_url(url: str) -> str | None:
     """Extract the YouTube video ID from a URL.
 
-    Supports youtube.com/watch?v=, m.youtube.com/?v=, and youtu.be/ formats.
+    Supports youtube.com/watch?v=, m.youtube.com/?v=, youtube.com/v/,
+    youtube.com/shorts/, and youtu.be/ formats.
+
+    The ID is validated against the canonical 11-character shape so tracking
+    params (&pp=, &t=, &si=) can never leak into the ID and silently break
+    lookups of the downloaded file.
 
     Args:
         url: YouTube video URL.
@@ -51,44 +72,93 @@ def get_youtube_id_from_url(url: str) -> str | None:
     Returns:
         The video ID string, or None if parsing failed.
     """
-    if "v=" in url:  # accommodates youtube.com/watch?v= and m.youtube.com/?v=
-        s = url.split("watch?v=")
-    else:  # accommodates youtu.be/
-        s = url.split("u.be/")
-    if len(s) == 2:
-        if "?" in s[1]:  # Strip unneeded YouTube params
-            s[1] = s[1][0 : s[1].index("?")]
-        return s[1]
-    else:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    video_id = ""
+    if host == "youtu.be" or host.endswith(".youtu.be"):
+        video_id = parsed.path.lstrip("/").split("/")[0]
+    elif host in ("youtube.com", "youtube-nocookie.com") or host.endswith(
+        (".youtube.com", ".youtube-nocookie.com")
+    ):
+        video_id = parse_qs(parsed.query).get("v", [""])[0]
+        if not video_id:
+            parts = [p for p in parsed.path.split("/") if p]
+            if len(parts) >= 2 and parts[0] in ("v", "shorts", "embed", "live"):
+                video_id = parts[1]
+
+    if not YOUTUBE_ID_PATTERN.fullmatch(video_id):
         logging.error(f"Error parsing youtube id from url: {url}")
         return None
+    return video_id
+
+
+def canonical_youtube_url(url_or_id: str) -> str | None:
+    """Validate a YouTube URL or 11-char video ID and return the canonical watch URL.
+
+    Returns:
+        Canonical 'https://www.youtube.com/watch?v=<id>' URL, or None if invalid.
+    """
+    if YOUTUBE_ID_PATTERN.fullmatch(url_or_id):
+        video_id = url_or_id
+    else:
+        video_id = get_youtube_id_from_url(url_or_id)
+    if video_id is None:
+        return None
+    return f"https://www.youtube.com/watch?v={video_id}"
 
 
 def upgrade_youtubedl() -> str:
     """Upgrade yt-dlp to the latest version.
 
-    Attempts self-upgrade first, then falls back to pip if needed.
+    Acquires the self-updating standalone binary when this platform has one, so
+    the upgrade survives a uv.lock re-sync. Then runs the binary's own `-U`
+    self-update, falling back to pip only when running from the pinned module.
 
     Returns:
         The new version string after upgrade.
     """
+    binary, downloaded = ensure_ytdlp_binary()
+
+    if binary is not None and downloaded:
+        # The binary was just fetched at the latest release, so it is already
+        # current. Running `-U` now would be a redundant network check that
+        # logs a confusing "already up to date" right after the install.
+        version = get_youtubedl_version()
+        logging.info(f"Installed yt-dlp {version} at {binary}")
+        return version
+
     try:
         output = (
-            subprocess.check_output(yt_dlp_cmd + ["-U"], stderr=subprocess.STDOUT)
+            subprocess.check_output(ytdlp_command() + ["-U"], stderr=subprocess.STDOUT)
             .decode("utf8")
             .strip()
         )
+        logging.debug(output)
     except subprocess.CalledProcessError as e:
         output = e.output.decode("utf8")
+        # The standalone binary self-updates in place, so a non-zero exit is a
+        # genuine failure. The module always exits non-zero to point at pip, so
+        # there its error output is expected and parsed below.
+        if binary is not None:
+            logging.error(f"yt-dlp self-update failed: {output.strip()}")
+            return get_youtubedl_version()
     except (FileNotFoundError, PermissionError) as e:
         logging.warning(f"Could not run yt-dlp for upgrade: {e}")
         return get_youtubedl_version()
 
-    # Check if already up to date
     if "is up to date" in output.lower():
-        logging.debug("yt-dlp is already up to date")
-        return get_youtubedl_version()
+        version = get_youtubedl_version()
+        source = "binary" if binary is not None else "module"
+        logging.info(f"yt-dlp {source} is already up to date (version {version})")
+        return version
 
+    if binary is not None:
+        # `-U` on the standalone binary already downloaded and replaced itself.
+        version = get_youtubedl_version()
+        logging.info(f"Upgraded yt-dlp binary to version {version}")
+        return version
+
+    # Pinned module: `-U` cannot replace a pip install, so it reports back to pip.
     upgrade_success = False
     if "pip" in output.lower():
         pip_cmd = [sys.executable, "-m", "pip", "install", "--upgrade", "yt-dlp"]
@@ -108,8 +178,27 @@ def upgrade_youtubedl() -> str:
     if upgrade_success:
         logging.info(f"Done. Installed version: {youtubedl_version}")
     else:
-        logging.error("Failed to upgrade yt-dlp.")
+        logging.error(f"Failed to upgrade yt-dlp. Current version: {youtubedl_version}")
     return youtubedl_version
+
+
+# Prefixes on the lines the templates below produce, read back by DownloadManager.
+PROGRESS_PREFIX = "[pk]|"
+POSTPROCESS_PREFIX = "[pk-post]|"
+SIZE_PREFIX = "[pk-size]|"
+PATH_PREFIX = "[pk-path]|"
+
+# Pipe-delimited: speed and ETA render as "Unknown B/s" when yt-dlp has no estimate, so
+# whitespace splitting breaks exactly when the download is struggling.
+_DOWNLOAD_PROGRESS_TEMPLATE = (
+    f"download:{PROGRESS_PREFIX}%(progress._percent_str)s|%(progress._speed_str)s"
+    "|%(progress._eta_str)s|%(info.vcodec)s"
+)
+_POSTPROCESS_PROGRESS_TEMPLATE = f"postprocess:{POSTPROCESS_PREFIX}%(progress.postprocessor)s"
+# Both formats' sizes, emitted once before the first byte.
+_SIZE_PRINT_TEMPLATE = f"before_dl:{SIZE_PREFIX}%(requested_formats.:.filesize,filesize_approx)s"
+# after_move fires past the merge, so it names the final playable file, not a fragment.
+_PATH_PRINT_TEMPLATE = f"after_move:{PATH_PREFIX}%(filepath)s"
 
 
 def build_ytdl_download_command(
@@ -124,7 +213,7 @@ def build_ytdl_download_command(
     Args:
         video_url: URL of the video to download.
         download_path: Directory path where videos will be saved.
-        high_quality: If True, download up to 1080p; otherwise download mp4.
+        high_quality: If True, cap the download at 1080p; otherwise cap it at 720p.
         youtubedl_proxy: Optional proxy server URL.
         additional_args: Optional additional command-line arguments as a string.
 
@@ -132,46 +221,67 @@ def build_ytdl_download_command(
         List of command-line arguments for subprocess execution.
     """
     dl_path = os.path.join(download_path, "%(title)s---%(id)s.%(ext)s")
+    # AV1 ships in an mp4 container, so ext!=webm admits it and -S only sorts. Filtering
+    # on the codec is what keeps playback a stream copy instead of a libx264 transcode.
+    # Both branches must be DASH: "mp4" selects the best pre-merged format, and YouTube
+    # refuses those far more often than it refuses the separate streams.
+    height = 1080 if high_quality else 720
+    # The capped fallback matters because -S sorts on resolution: without it, a video with
+    # no avc1 DASH pair lands on a 1080p HLS variant no matter what the cap says.
+    # Every fallback needs acodec!=none: a video-only format otherwise satisfies
+    # best[...], downloads, exits 0, then fails at -map 0:a -- a "successful"
+    # download that cannot play. The bare +bestaudio pair covers opus-in-webm-only.
     file_quality = (
-        "bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/best[ext=mp4]/best"
-        if high_quality
-        else "best[ext=mp4]/best"
+        f"bestvideo[vcodec^=avc1][height<={height}]+bestaudio[ext!=webm]"
+        f"/bestvideo[vcodec^=avc1][height<={height}]+bestaudio"
+        f"/best[ext!=webm][height<={height}][acodec!=none]"
+        "/best[ext!=webm][acodec!=none]"
     )
     args = [
         "-f",
         file_quality,
+        "--newline",
+        "--progress-template",
+        _DOWNLOAD_PROGRESS_TEMPLATE,
+        "--progress-template",
+        _POSTPROCESS_PROGRESS_TEMPLATE,
+        "--print",
+        _SIZE_PRINT_TEMPLATE,
+        "--print",
+        _PATH_PRINT_TEMPLATE,
+        # --print implies --quiet, which would silence the progress lines above.
+        "--no-quiet",
         "-o",
         dl_path,
         "-S",
         "vcodec:h264",
     ]
-    cmd = yt_dlp_cmd + args + _js_runtime_args()
+    cmd = ytdlp_command() + args + _js_runtime_args()
     if youtubedl_proxy:
         cmd += ["--proxy", youtubedl_proxy]
     if additional_args:
         cmd += shlex.split(additional_args)
-    cmd += [video_url]
+    cmd += ["--", video_url]
     return cmd
 
 
-
-def get_search_results(query: str) -> list[list[str]]:
+def get_search_results(query: str) -> list[SearchResult]:
     """Search YouTube for videos matching the query.
 
     Args:
-        query: Search query string.
+        query: Search query string, passed to YouTube verbatim. Quoting is the
+            caller's, and reaches YouTube as part of the query text.
 
     Returns:
-        List of [title, url, video_id, channel, duration] for each result.
-        Duration is formatted as M:SS; channel and duration may be empty strings.
+        One SearchResult per hit, in the order yt-dlp reported them.
     """
     logging.info(f"Searching YouTube for: {query}")
     num_results = 10
     # Use unidecode for non-Korean queries to improve search results
     contains_korean = any("\uac00" <= char <= "\ud7af" for char in query)
     search_query = query if contains_korean else unidecode(query)
-    yt_search = f'ytsearch{num_results}:"{search_query}"'
-    cmd = yt_dlp_cmd + ["-j", "--no-playlist", "--flat-playlist", yt_search]
+    yt_search = f"ytsearch{num_results}:{search_query}"
+    cmd = ytdlp_command() + ["-j", "--no-playlist", "--flat-playlist", yt_search]
     logging.debug(f"yt-dlp search command: {' '.join(cmd)}")
     try:
         output = subprocess.check_output(cmd).decode("utf-8", "ignore")
@@ -189,40 +299,8 @@ def get_search_results(query: str) -> list[list[str]]:
             if isinstance(duration_raw, (int, float)):
                 seconds = int(duration_raw)
                 duration_str = f"{seconds // 60}:{seconds % 60:02d}"
-            results.append([j["title"], j["url"], j["id"], channel, duration_str])
+            results.append(SearchResult(j["title"], j["url"], j["id"], channel, duration_str))
         return results
     except subprocess.CalledProcessError as e:
         logging.debug(f"Error while executing search: {e}")
         raise
-
-
-def get_stream_url(video_url: str) -> str | None:
-    """Get a direct stream URL for a YouTube video without downloading it.
-
-    Args:
-        video_url: YouTube video URL.
-
-    Returns:
-        Direct playable stream URL, or None if yt-dlp failed.
-    """
-    cmd = yt_dlp_cmd + ["-g", "-f", "worst[ext=mp4]/worst"] + _js_runtime_args()
-    cmd += [video_url]
-    logging.debug(f"yt-dlp get stream URL command: {' '.join(cmd)}")
-    try:
-        result = subprocess.run(cmd, capture_output=True, timeout=15)
-        if result.returncode != 0:
-            logging.warning(
-                f"yt-dlp stream URL failed for {video_url}: {result.stderr.decode('utf-8', 'ignore')}"
-            )
-            return None
-        output = result.stdout.decode("utf-8").strip()
-        if not output:
-            logging.warning(f"yt-dlp returned empty output for: {video_url}")
-            return None
-        return output.splitlines()[0]
-    except subprocess.TimeoutExpired:
-        logging.error(f"yt-dlp stream URL timed out for: {video_url}")
-        return None
-    except (FileNotFoundError, PermissionError) as e:
-        logging.error(f"Could not run yt-dlp: {e}")
-        return None

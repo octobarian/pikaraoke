@@ -1,10 +1,10 @@
 [project]
 name = "pikaraoke"
-version = "1.19.0"
+version = "1.23.0"
 description = "Youtube-based Karaoke machine for Raspberry Pi, OSX, Windows, and Linux"
 authors = [{name = "Vic Wong"}]
 readme = "docs/README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11.5"
 keywords = ["karaoke", "ktv", "video", "audio", "youtube", "raspberry-pi", "osx", "windows", "linux"]
 classifiers = [
   "Topic :: Multimedia :: Video",
@@ -12,19 +12,21 @@ classifiers = [
   "Topic :: Games/Entertainment"
 ]
 dependencies = [
-  "Flask>=3.1.0,<3.1.3",  # 3.1.3 breaks flask-socketio; remove cap when fixed
-  "qrcode[png]==8.2",
-  "psutil==7.2.1",
-  "requests==2.32.5",
-  "flask-paginate==2024.4.12",
+  "Flask>=3.1.3,<4",
+  "qrcode[png]>=8.2,<9",
+  "psutil>=7.2.1,<8",
+  "requests>=2.32.5,<3",
+  "flask-paginate>=2024.4.12",
   "flask-smorest>=0.46.0",
-  "Babel==2.17.0",
-  "Flask-Babel==4.0.0",
-  "ffmpeg-python==0.2.0",
-  "yt-dlp[default]>=2026.03.03",
-  "flask-socketio>=5.5.0",
+  "Babel>=2.17.0,<3",
+  "Flask-Babel>=4.0.0,<5",
+  "ffmpeg-python>=0.2.0,<1",
+  "yt-dlp[default]>=2026.07.04",
+  "flask-socketio>=5.6.1",  # 5.6.1 stops assigning to Flask 3.1.3's read-only session
   "gevent>=24.11.1",
   "Unidecode>=1.3.6",
+  "sounddevice>=0.5.0; sys_platform != 'linux'",
+  "pypinyin>=0.55.0,<1",
 ]
 
 [project.optional-dependencies]
@@ -38,12 +40,17 @@ dev = [
 [dependency-groups]
 dev = [
     "pre-commit>=4.5.0",
+    "pylint>=4.0.7",
     "pytest>=9.0.2",
     "pytest-cov>=7.0.0",
 ]
+translations = [
+    "deep-translator>=1.11.4",
+    "polib>=1.2.0",
+]
 
 [project.scripts]
-pikaraoke = "pikaraoke.app:main"
+pikaraoke = "pikaraoke.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/octobarian/pikaraoke"
@@ -77,7 +84,7 @@ stubPath = "src/stubs"
 reportMissingImports = "error"
 reportMissingTypeStubs = false
 
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 pythonPlatform = "Linux"
 
 [tool.coverage.run]

@@ -10,6 +10,7 @@ from sys import maxsize
 
 from pikaraoke.lib.ffmpeg import get_media_duration
 from pikaraoke.lib.get_platform import get_platform
+from pikaraoke.lib.mcg import decode_mcg
 
 
 def get_tmp_dir() -> str:
@@ -30,24 +31,47 @@ def create_tmp_dir() -> None:
         os.makedirs(tmp_dir)
 
 
+def _log_remove_error(path: str, error: BaseException) -> None:
+    # A Windows file is briefly locked after its writer exits; leave it for next run.
+    if isinstance(error, PermissionError):
+        logging.debug(f"Could not delete {path}: file in use, will be cleaned up on next run")
+    else:
+        logging.warning(f"Error deleting {path}: {error}")
+
+
 def delete_tmp_dir() -> None:
-    """Delete the temporary directory and all its contents."""
+    """Delete the whole temporary directory. Only safe when nothing is playing."""
     tmp_dir = get_tmp_dir()
     if os.path.exists(tmp_dir):
-        # On Windows, files may still be locked briefly after process termination
-        # Use error handler to ignore permission errors on individual files
-        def handle_remove_error(func, path, exc_info):
-            """Error handler for shutil.rmtree - ignores permission errors on Windows"""
-            import logging
+        shutil.rmtree(
+            tmp_dir, onerror=lambda func, path, exc_info: _log_remove_error(path, exc_info[1])
+        )
 
-            if isinstance(exc_info[1], PermissionError):
-                logging.debug(
-                    f"Could not delete {path}: file in use, will be cleaned up on next run"
-                )
+
+def delete_stream_files(stream_uid: str | None) -> None:
+    """Delete one stream's files, leaving a concurrently starting song's intact.
+
+    With a short splash delay the next song is already transcoding into this
+    directory, so wiping all of it strands its ffmpeg on files that vanish (254).
+    """
+    if stream_uid is None:
+        return
+    tmp_dir = get_tmp_dir()
+    if not os.path.exists(tmp_dir):
+        return
+    for name in os.listdir(tmp_dir):
+        # Match on a uid boundary, not a bare substring: a shorter uid can sit
+        # inside a longer one, and deleting across streams is the 254 this avoids.
+        if not (name.startswith(f"{stream_uid}.") or name.startswith(f"{stream_uid}_")):
+            continue
+        path = os.path.join(tmp_dir, name)
+        try:
+            if os.path.isdir(path):
+                shutil.rmtree(path)  # a zipped CDG's {uid}_extracted dir
             else:
-                logging.warning(f"Error deleting {path}: {exc_info[1]}")
-
-        shutil.rmtree(tmp_dir, onerror=handle_remove_error)
+                os.remove(path)
+        except OSError as e:
+            _log_remove_error(path, e)
 
 
 def string_to_hash(s: str) -> int:
@@ -63,7 +87,7 @@ def string_to_hash(s: str) -> int:
 
 
 def is_cdg_file(file_path: str) -> bool:
-    """Check if a file is a CDG karaoke file (zip or mp3 with cdg).
+    """Check if a file is a CDG karaoke file (zip, or mp3 with cdg or mcg).
 
     Args:
         file_path: Path to the file.
@@ -99,6 +123,7 @@ class FileResolver:
     Attributes:
         file_path: Path to the main media file (audio).
         cdg_file_path: Path to the CDG graphics file, if applicable.
+        cdg_stream: CDG graphics decoded in memory from a CAVS .mcg, if applicable.
         file_extension: Lowercase file extension of the input file.
         tmp_dir: Temporary directory for extracted files.
         stream_uid: Unique identifier for the stream based on file path hash.
@@ -106,27 +131,38 @@ class FileResolver:
         segment_pattern: Pattern for HLS segment filenames.
         init_filename: Filename for HLS initialization segment.
         streaming_format: Video streaming format ('hls' or 'mp4').
-        duration: Duration of the media file in seconds.
+        duration: Exact duration of the media file in seconds. Drives the CDG
+            -t trim, so it is unrounded; surfaces round it for display.
     """
 
     file_path: str | None = None
     cdg_file_path: str | None = None
+    cdg_stream: bytes | None = None
     file_extension: str | None = None
     ass_file_path: str | None = None
 
-    def __init__(self, file_path: str, streaming_format: str = "hls") -> None:
+    def __init__(
+        self,
+        file_path: str,
+        streaming_format: str = "hls",
+        known_duration: float | None = None,
+    ) -> None:
         """Initialize the FileResolver with a media file path.
 
         Args:
             file_path: Path to the media file to resolve.
             streaming_format: Video streaming format ('hls' or 'mp4').
+            known_duration: Recorded exact duration in seconds; skips the probe
+                on a replay.
         """
         create_tmp_dir()
         self.tmp_dir = get_tmp_dir()
-        self.resolved_file_path = self.process_file(file_path)
+        # Mint the uid before processing: a zipped CDG extracts into a dir named
+        # for it, so the scoped cleanup can remove that dir with the stream.
         # Include timestamp to ensure unique stream UIDs for repeated plays
         unique_string = f"{file_path}_{time.time()}"
         self.stream_uid = string_to_hash(unique_string)
+        self.process_file(file_path, known_duration)
         self.streaming_format = streaming_format
 
         # Set output file extension based on streaming format
@@ -185,9 +221,10 @@ class FileResolver:
         Raises:
             Exception: If the zip doesn't contain matching CDG and MP3 files.
         """
-        extracted_dir = os.path.join(self.tmp_dir, "extracted")
-        if os.path.exists(extracted_dir):
-            shutil.rmtree(extracted_dir)  # clears out any previous extractions
+        # Scope the extraction to this stream's uid so delete_stream_files
+        # removes it, and a concurrently starting song gets its own dir instead
+        # of clearing this one out from under a still-reading ffmpeg.
+        extracted_dir = os.path.join(self.tmp_dir, f"{self.stream_uid}_extracted")
         with zipfile.ZipFile(file_path, "r") as zip_ref:
             zip_ref.extractall(extracted_dir)
 
@@ -214,16 +251,17 @@ class FileResolver:
     def handle_mp3_cdg(self, file_path: str) -> bool:
         """Find and set the CDG file path for an MP3 file.
 
-        Searches for a CDG file with the same base name as the MP3.
+        Searches for a CDG file with the same base name as the MP3, falling back
+        to a CAVS .mcg, which is decoded in memory for ffmpeg to read from stdin.
 
         Args:
             file_path: Path to the MP3 file.
 
         Returns:
-            True if a matching CDG file was found.
+            True if a matching CDG or MCG file was found.
 
         Raises:
-            Exception: If no matching CDG file is found.
+            Exception: If no matching CDG or MCG file is found.
         """
         base_name = os.path.splitext(file_path)[0]
 
@@ -235,13 +273,21 @@ class FileResolver:
                 self.cdg_file_path = cdg_path
                 return True
 
-        raise Exception("No matching .cdg file found for: " + file_path)
+        for ext in (".mcg", ".MCG", ".Mcg"):
+            mcg_path = base_name + ext
+            if os.path.exists(mcg_path):
+                self.file_path = file_path
+                self.cdg_stream = decode_mcg(mcg_path)
+                return True
 
-    def process_file(self, file_path: str) -> None:
+        raise Exception("No matching .cdg or .mcg file found for: " + file_path)
+
+    def process_file(self, file_path: str, known_duration: float | None = None) -> None:
         """Process a file path and set up resolution based on file type.
 
         Args:
             file_path: Path to the media file.
+            known_duration: Recorded exact duration; skips the probe on a replay.
         """
 
         file_extension = os.path.splitext(file_path)[1].casefold()
@@ -256,4 +302,9 @@ class FileResolver:
             self.handle_aegissub_subtile(file_path)
         if not self.file_path:
             raise ValueError("File path is required to process file")
+        # The stored length is the exact probe result, so a replay reuses it for
+        # the CDG -t trim as well; only a first play, with nothing stored, probes.
+        if known_duration is not None:
+            self.duration = known_duration
+            return
         self.duration = get_media_duration(self.file_path)

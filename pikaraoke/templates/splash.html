@@ -7,21 +7,23 @@
   rel="stylesheet"
   href="{{  url_for('static', filename='score.css') }}"
 />
-<script src="{{ url_for('static', filename='js/subtitles-octopus.js') }}"></script>
 <script>
   // Use this config object to pass data from the jinja2 template to the splash.js code
   const PikaraokeConfig = {
-    hasBgVideo: "{{ has_bg_video }}" == 'True',
+    bgVideoChoices: {{ bg_video_urls | tojson }},
     disableScore: "{{ disable_score }}" == 'True',
     bgMusicVolume: "{{ bg_music_volume }}" * 1,
     disableBgMusic: "{{ disable_bg_music }}" == 'True',
     disableBgVideo: "{{ disable_bg_video }}" == 'True',
     showSplashClock: "{{ show_splash_clock }}" == 'True',
     screensaverTimeout: parseInt('{{ screensaver_timeout }}') || 0,
+    splashScale: parseFloat('{{ splash_scale }}') || 1,
     hideOverlay: "{{ hide_overlay }}" == 'True',
+    hideSessionName: "{{ hide_session_name }}" == 'True',
     translations: {
-      socketConnectionLost: "{{ _('Connection lost. Is the server still running?') }}",
-      unsupportedBrowser: "{{ _('This browser is not fully supported. You may experience streaming issues. Please use Chrome/Safari/Firefox/Edge for best results.') }}",
+      socketConnectionLost: {{ _('Connection lost. Is the server still running?') | tojson }},
+      unsupportedBrowser: {{ _('This browser is not fully supported. You may experience streaming issues. Please use Chrome/Safari/Firefox/Edge for best results.') | tojson }},
+      starting: {{ _('Starting…') | tojson }},
     },
     scorePhrasesUrl: "{{ url_for('splash.get_score_phrases') }}",
   };
@@ -29,7 +31,6 @@
 <script src="{{ url_for('static', filename='js/splash.js') }}"></script>
 {% endblock %} {% block body %}
 <div id="top-container" class="overlay">
-<i class="icon icon-mic-1 is-invisible" style="position: absolute" title="Current singer"></i>
   <div
     id="now-playing"
     class="has-text-warning stroke is-size-4 has-text-right"
@@ -41,75 +42,111 @@
       style="margin-bottom: 5px"
     ></p>
     <div class="has-text-success">
-		</span><i class="icon icon-mic-1" title="Current singer"></i>
-      <span id="now-playing-singer"></span>
-		<br />
-		<span class="timestamp is-size-6">
-        <span id="current">00:00</span>
-		  <span id="duration">/00:00</span>
-		</span>
+      <span id="now-playing-singer" class="singer-line"></span>
+      <br />
+      <span class="timestamp is-size-6">
+        <span id="current">00:00</span><span id="duration"> / 00:00</span>
+      </span>
     </div>
   </div>
 </div>
 
 <div id="logo-container">
   <div>
-    <img class="logo" src="{{ url_for('images.logo') }}" width="500px" alt="logo" />
+    <img class="logo" src="{{ url_for('images.logo') }}" width="500px" alt="logo"
+      {% if hide_logo %}style="display: none"{% endif %} />
+    {% set session_name = active_session_name() %}
+    <div id="session-name" class="stroke"
+      {% if hide_session_name or not session_name %}style="display: none"{% endif %}>{{ session_name or '' }}</div>
   </div>
 </div>
 
 <div id="ap-container" class="overlay">
   <div id="clock" class="stroke has-text-white is-size-4" style="display: none;"></div>
-  <div class="is-size-6 stroke">
-    <div id="hostap">
-      {% for line in hostap_info %}{{ line }}<br />{% endfor %}
-    </div>
-  </div>
 </div>
 
 <div id="bottom-container" class="overlay">
-  <div id="qr-code"{% if hide_url %} style="display: none"{% endif %}>
-    <img
-      src="{{ url_for('images.qrcode') }}"
-      width="100px"
-      style="image-rendering: pixelated"
-      alt="qrcode"
-    />
-    <div class="is-size-6 stroke">
-      <div>&nbsp;{{ url }}</div>
+  {# The hotspot's details, shown while the Pi broadcasts its own network so the
+     room can join. Kept outside #bottom-overlay-content so they survive
+     hide_overlay, and they ignore hide_url / hide_qr_code too: the password is
+     random and shown nowhere else, so hiding it locks everyone out, the admin
+     included, with no way back short of a keyboard or SSH. #}
+  <div id="hotspot-info" class="is-size-6 stroke is-align-items-flex-start is-gap-1 {% if hotspot %}is-flex{% else %}is-hidden{% endif %}">
+    <span class="icon"><i class="ph ph-broadcast"></i></span>
+    <div>
+      {# MSG: Short label before the hotspot's network name (SSID). #}
+      <div><span class="is-family-monospace has-text-grey-light mr-2">{% trans %}SSID{% endtrans %}</span><span id="hotspot-ssid" class="is-family-monospace">{{ hotspot_name }}</span></div>
+      {# MSG: Short label before the hotspot's password. #}
+      <div><span class="is-family-monospace has-text-grey-light mr-2">{% trans %}Pass{% endtrans %}</span><span id="hotspot-pass" class="is-family-monospace">{{ hotspot_password }}</span></div>
     </div>
   </div>
-  <div></div>
-  <div
-    id="up-next"
-    class="has-text-warning is-size-5 stroke has-text-right"
-    style="display: none"
-  >
-    <b class="has-text-white"
-      >{# MSG: Label for the next song to be played in the queue. #} {% trans
-      %}Up next:{% endtrans %}
-    </b>
-    <span id="up-next-song"></span>
-    <div class="has-text-success">
+  <div id="bottom-overlay-content">
+    <div id="qr-code">
+      <img
+        class="splash-qr-image"
+        src="{{ url_for('images.qrcode') }}"
+        width="100px"
+        style="image-rendering: pixelated{% if hide_qr_code %}; display: none{% endif %}"
+        alt="qrcode"
+      />
+      <div class="splash-url is-size-6 stroke"{% if hide_url %} style="display: none"{% endif %}>
+        <div>&nbsp;<span class="address-value">{{ url }}</span></div>
+      </div>
+    </div>
+    <div></div>
+    <div
+      id="up-next"
+      class="has-text-warning is-size-5 stroke has-text-right"
+      style="display: none"
+    >
       <b class="has-text-white"
-        >{# MSG: Label for the next singer in the queue. #}
-        {% trans %}Next singer:{% endtrans %} </b
-      >&nbsp;<i class="icon icon-mic-1" title="Next singer"></i
-      ><span id="up-next-singer"></span>
+        >{# MSG: Label for the next song to be played in the queue. #} {% trans
+        %}Up next:{% endtrans %}
+      </b>
+      <span id="up-next-song"></span>
+      <div class="has-text-success is-flex is-align-items-center is-justify-content-flex-end">
+        <b class="has-text-white"
+          >{# MSG: Label for the next singer in the queue. #}
+          {% trans %}Next singer:{% endtrans %}&nbsp;</b
+        ><span id="up-next-singer" class="singer-line"></span>
+      </div>
     </div>
   </div>
 </div>
 
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+  <defs>
+    <!-- Keys the CDG raster's black to transparency and draws a black rim, so the
+         lyrics carry their own contrast over any background, not just a dark one.
+         Sum R+G+B into alpha (keeps blue, which a luminance key would drop) and
+         threshold it hard, then dilate a black copy under the glyphs. Runs per
+         frame on the playback device's GPU; the server still sends plain CDG. -->
+    <filter id="cdg-outline" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" result="summed" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 1 1 0 0" />
+      <feComponentTransfer in="summed" result="keyed">
+        <feFuncA type="discrete" tableValues="0 1 1 1 1 1 1 1 1 1" />
+      </feComponentTransfer>
+      <feMorphology in="keyed" operator="dilate" radius="2.5" result="spread" />
+      <feFlood flood-color="black" result="rim" />
+      <feComposite in="rim" in2="spread" operator="in" result="outline" />
+      <feMerge>
+        <feMergeNode in="outline" />
+        <feMergeNode in="keyed" />
+      </feMerge>
+    </filter>
+  </defs>
+</svg>
+
 <div id="video-container" class="video-container">
+  <video id="cdg-bg" disableRemotePlayback playsinline webkit-playsinline muted loop></video>
+  <img id="cdg-bg-image" alt="" />
   <video id="video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline style="width: 100%; height: 100%; object-fit: contain;">
     <source id="video-source" src="" />
   </video>
 </div>
 
 <div id="bg-video-container" class="video-container">
-  <video id="bg-video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline muted loop style="object-fit: cover">
-    <source id="bg-video-source" type="video/mp4" src="" />
-  </video>
+  <video id="bg-video" poster="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=" disableRemotePlayback playsinline webkit-playsinline muted loop style="object-fit: cover"></video>
 </div>
 
 <div id="score" style="display: none">
@@ -157,6 +194,9 @@
     data-target="navbarBasicExample"
     style="display: block; width: 20px; height: 30px"
   >
+    {# Four bars: Bulma 1.x stacks the first two in the centre for the X and uses
+       the third and fourth as the top and bottom lines. Three renders only two. #}
+    <span aria-hidden="true"></span>
     <span aria-hidden="true"></span>
     <span aria-hidden="true"></span>
     <span aria-hidden="true"></span>
@@ -169,20 +209,16 @@
    </div>
 
 
-<div
-  id="splash-notification"
-  class="notification overlay"
-  style="display: none; border: 2px solid black;"
-></div>
+<div id="splash-notification"></div>
 
 <div class="fw-fh-container">
-  <div id="screensaver" style="visibility: hidden">
+  <div id="screensaver" style="visibility: hidden; --pikaraoke-logo-url: url('{{ url_for("images.logo") }}');">
     <div id="dvd">
-      <div id="screensaver-qr"{% if hide_url %} style="display: none"{% endif %}>
-        <div style="text-align: right">
-          <img src="{{ url_for('images.qrcode') }}" width="30%" height="30%" />
+      <div id="screensaver-qr">
+        <div class="splash-qr-image" style="text-align: right{% if hide_qr_code %}; display: none{% endif %}">
+          <img src="{{ url_for('images.qrcode') }}" width="60px" />
         </div>
-        <div>{{ hostap_info[0] }}<br />{{ url }}</div>
+        <div class="splash-url"{% if hide_url %} style="display: none"{% endif %}><span class="address-value">{{ url }}</span></div>
       </div>
     </div>
   </div>
@@ -205,11 +241,22 @@
 <script src="{{  url_for('static', filename='score.js') }}"></script>
 
 <style>
+  /* The TV screen keeps master's colours: Bulma's own green and amber, on pure black.
+     The theme retunes these for the phone pages. */
+  :root {
+    --bulma-success-h: 153deg;
+    --bulma-success-s: 53%;
+    --bulma-success-l: 53%;
+    --bulma-warning-h: 42deg;
+    --bulma-warning-s: 100%;
+    --bulma-warning-l: 53%;
+    --bulma-black-l: 0%;
+  }
   html {
     overflow-y: hidden;
   }
   body {
-    background-color: black;
+    background-color: var(--bulma-black);
   }
   #top-container,
   #ap-container,
@@ -236,8 +283,19 @@
     left: 0px;
     width: 100%;
     display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* The row holding the QR, the gap and up-next. hide_overlay hides this, not
+     #bottom-container, so the hotspot panel stacked above it stays on screen. */
+  #bottom-overlay-content {
+    width: 100%;
+    display: flex;
     justify-content: space-between;
     align-items: flex-end;
+  }
+  #hotspot-info {
+    margin-bottom: 10px;
   }
   #qr-code {
     max-width: 25%;
@@ -251,7 +309,7 @@
     top: 0;
     width: 100vw;
     height: 100vh;
-    background-color: black;
+    background-color: var(--bulma-black);
     display: flex;
     align-items: center;
   }
@@ -265,8 +323,34 @@
     width: 100%;
     object-fit: contain;
   }
-  body {
-    background-color: black;
+  /* CDG only: a capable browser (e.g. Chromium) nearest-neighbors the native
+     pixel art up to the panel, keeping it hard-edged at no server cost. Engines
+     that ignore image-rendering on video (WebKit, some smart TVs) stay soft
+     unless the admin enables the server-side upscale. Toggled per song. */
+  video.is-pixelated {
+    image-rendering: pixelated;
+  }
+  /* The clip or still behind CDG lyrics, filling the player beneath #video,
+     which keys its black raster out (#cdg-outline) so this shows through. Both
+     hidden until a CDG song names a background. */
+  #cdg-bg,
+  #cdg-bg-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    display: none;
+  }
+  video.cdg-outlined {
+    position: relative;
+    z-index: 1;
+    /* Key the black raster to transparency and rim the glyphs in black (see the
+       #cdg-outline filter), so the clip shows through and the lyrics stay
+       legible over it whatever its colour. */
+    filter: url(#cdg-outline);
   }
   .fw-fh-container {
     height: 100vh;
@@ -280,6 +364,25 @@
     height: 100vh;
     align-items: center;
     justify-content: center;
+  }
+  /* The wrapper is only as wide as its widest child, so a session name wider
+     than the logo leaves the logo against its left edge. Stacking centres both
+     against each other, whichever of the two is the wider. */
+  #logo-container > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* Reads as the event title under the logo, so it carries no label. */
+  #session-name {
+    margin-top: 18px;
+    color: var(--bulma-white);
+    font-size: 2rem;
+    font-weight: 300;
+    letter-spacing: 0.18em;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
   #menu-background {
     bottom: 0;
@@ -298,8 +401,7 @@
   }
   #clock {
     text-align: left;
-    font-family: monospace;
-    font-weight: bold;
+    font-variant-numeric: tabular-nums;
     line-height: 1;
     margin-bottom: 10px;
   }
@@ -334,18 +436,30 @@
     z-index: 3 !important;
   }
   .stroke {
-    text-shadow: 2px 0.75px black;
+    paint-order: stroke;
+    -webkit-text-stroke: 0.06em black;
   }
   .timestamp {
-    font-family: monospace;
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
   }
+  /* A toast stack anchored top-left over the video. */
   #splash-notification {
     position: absolute;
     top: 15px;
     left: 50px;
     z-index: 6;
-    padding: 5px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
     max-width: 450px;
+  }
+  /* Compact padding for a buttonless TV toast; bordered for legibility over
+     video; no pointer so a toast never blocks the menu overlay. */
+  #splash-notification .notification {
+    --bulma-notification-padding: 0.4em 0.75em;
+    border: 2px solid black;
+    pointer-events: none;
   }
 </style>
 

@@ -1,4 +1,4 @@
-"""System information and settings page route."""
+"""Info page: the QR code to join, and system information."""
 
 import flask_babel
 import psutil
@@ -6,14 +6,9 @@ from flask import jsonify, render_template
 from flask_smorest import Blueprint
 
 from pikaraoke import VERSION
-from pikaraoke.constants import LANGUAGES
-from pikaraoke.lib.current_app import (
-    get_admin_password,
-    get_karaoke_instance,
-    get_site_name,
-    is_admin,
-)
-from pikaraoke.lib.get_platform import get_platform
+from pikaraoke.lib.auth import public
+from pikaraoke.lib.current_app import get_karaoke_instance, get_site_name, is_admin
+from pikaraoke.lib.get_platform import get_installed_js_runtime
 
 _ = flask_babel.gettext
 
@@ -22,81 +17,43 @@ info_bp = Blueprint("info", __name__)
 
 
 @info_bp.route("/info")
+@public
 def info():
-    """System information and settings page."""
+    """The QR code to join, and system information."""
     k = get_karaoke_instance()
-    site_name = get_site_name()
-    url = k.url
-    admin_password = get_admin_password()
-    is_linux = get_platform() == "linux"
-
-    preferred_language = k.preferences.get("preferred_language", "en")
-    # youtube-dl
-    youtubedl_version = k.youtubedl_version
-
     return render_template(
         "info.html",
-        site_title=site_name,
-        title="Info",
-        url=url,
+        site_title=get_site_name(),
+        # MSG: Title of the page with the QR code to join and the system information.
+        title=_("Info"),
+        url=k.url,
+        hotspot=k.network_info.get("hotspot", False),
+        hotspot_name=k.network_info.get("hotspot_name", ""),
+        hotspot_password=k.network_info.get("hotspot_password", ""),
         admin=is_admin(),
-        admin_password=admin_password,
+        room=k.room,
         platform=k.platform,
         os_version=k.os_version,
         ffmpeg_version=k.ffmpeg_version,
         is_transpose_enabled=k.is_transpose_enabled,
-        youtubedl_version=youtubedl_version,
+        youtubedl_version=k.youtubedl_version,
+        js_runtime=get_installed_js_runtime(),
         pikaraoke_version=VERSION,
-        cpu=None,
-        memory=None,
-        disk=None,
-        is_pi=k.is_raspberry_pi,
-        is_linux=is_linux,
-        volume=int(k.volume * 100),
-        bg_music_volume=int(k.bg_music_volume * 100),
-        disable_bg_music=k.disable_bg_music,
-        disable_bg_video=k.disable_bg_video,
-        disable_score=k.disable_score,
-        hide_notifications=k.hide_notifications,
-        show_splash_clock=k.show_splash_clock,
-        hide_url=k.hide_url,
-        hide_overlay=k.hide_overlay,
-        screensaver_timeout=k.screensaver_timeout,
-        splash_delay=k.splash_delay,
-        normalize_audio=k.normalize_audio,
-        cdg_pixel_scaling=k.cdg_pixel_scaling,
-        high_quality=k.high_quality,
-        complete_transcode_before_play=k.complete_transcode_before_play,
-        avsync=k.avsync,
-        limit_user_songs_by=k.limit_user_songs_by,
-        enable_fair_queue=k.enable_fair_queue,
-        buffer_size=k.buffer_size,
-        languages=LANGUAGES,
-        preferred_language=preferred_language,
-        browse_results_per_page=k.browse_results_per_page,
-        score_phrases={
-            "low": k.low_score_phrases,
-            "mid": k.mid_score_phrases,
-            "high": k.high_score_phrases,
-        },
     )
 
 
-@info_bp.route("/info/stats")
+@info_bp.route("/api/info/stats")
 def get_system_stats():
     """Get system statistics (CPU, Memory, Disk).
 
     Returns:
         JSON response with system stats.
     """
-    if not is_admin():
-        return jsonify({"error": "Unauthorized"}), 403
-
     # cpu
     try:
         # We can afford to block a bit here since it is async
         cpu = str(psutil.cpu_percent(interval=1)) + "%"
-    except:
+    except Exception:
         cpu = _("CPU usage query unsupported")
 
     # mem

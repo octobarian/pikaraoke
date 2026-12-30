@@ -17,5 +17,15 @@ docker-compose.yml
 CLAUDE.md
 /logs
 
+# Compiled translation files (generated from .po files at startup)
+*.mo
+
 # Briefcase build artifacts
 *.briefcase.toml
+
+# JS test toolchain
+node_modules/
+coverage/
+
+# Script output
+scripts/itunes_report.csv

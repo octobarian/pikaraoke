@@ -1,4 +1,6 @@
-FROM alpine:edge
+# Pinned to a stable release: alpine:edge is rolling, so a mid-flight ABI bump
+# (e.g. a simdutf soname change) can leave a package temporarily unsatisfiable.
+FROM alpine:3.24
 
 WORKDIR /app
 
@@ -10,15 +12,16 @@ ENV UV_BREAK_SYSTEM_PACKAGES=1
 # Copy static ffmpeg binaries. 7.0 is a bit old, but significantly smaller while supporting librubberband
 COPY --from=mwader/static-ffmpeg:7.0 /ffprobe /ffmpeg /usr/local/bin/
 
-RUN --mount=type=cache,target=/var/cache/apk \
-    apk add --update-cache python3 deno curl
+# node, not deno: deno's aarch64 apk build lags badly (an old arm64 Pi target),
+# while nodejs ships current in main on every arch. yt-dlp uses either.
+# tzdata: without the zoneinfo files, musl ignores a TZ zone name and stays on UTC
+RUN apk add --no-cache python3 nodejs curl tzdata
 
 # Copy dependency and metadata files first for better caching
 COPY pyproject.toml uv.lock ./
 
 # Install dependencies using uv (this layer is cached)
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv venv /app/.venv && \
+RUN uv venv /app/.venv && \
     uv pip install --no-cache-dir -r pyproject.toml
 
 ENV VIRTUAL_ENV=/app/.venv
@@ -31,8 +34,7 @@ COPY docs ./docs
 COPY pikaraoke ./pikaraoke
 
 # Final install of the package itself (fast)
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv pip install --no-cache-dir --no-deps .
+RUN uv pip install --no-cache-dir --no-deps .
 
 # Set up volumes and ports
 

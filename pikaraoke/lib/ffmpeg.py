@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import platform
 import subprocess
+import time
 from typing import TYPE_CHECKING, Any
 
 import ffmpeg
@@ -15,20 +16,70 @@ if TYPE_CHECKING:
     from pikaraoke.lib.file_resolver import FileResolver
 
 
-def get_media_duration(file_path: str) -> int | None:
+def get_media_duration(file_path: str) -> float | None:
     """Get the duration of a media file in seconds.
+
+    Returned unrounded: the CDG -t trim needs the exact length, and the stored
+    value is reused for it, so rounding here would clip the end of a CDG song.
 
     Args:
         file_path: Path to the media file.
 
     Returns:
-        Duration in seconds (rounded), or None if unable to determine.
+        Duration in seconds, or None if unable to determine.
     """
-    try:
-        duration = ffmpeg.probe(file_path)["format"]["duration"]
-        return round(float(duration))
-    except:
+    if file_path.startswith("-"):
         return None
+    start = time.monotonic()
+    try:
+        duration = float(ffmpeg.probe(file_path)["format"]["duration"])
+    except Exception:
+        logging.debug("Duration probe failed for %s", file_path)
+        return None
+    logging.debug("Duration probe of %s took %.0f ms", file_path, (time.monotonic() - start) * 1000)
+    return duration
+
+
+def _cdg_background_input(path: str, is_image: bool) -> Any:
+    """The background as a 1920x1080 looping source; the output -t trims it.
+
+    A clip is pre-screened to 1920x1080, so it just stream-loops. A still may be
+    any size up to the screening cap: it is scaled to cover 1920x1080 once, then
+    the single frame is looped, so the resize never runs per frame.
+    """
+    if is_image:
+        return (
+            ffmpeg.input(path)
+            .video.filter("scale", 1920, 1080, force_original_aspect_ratio="increase")
+            .filter("crop", 1920, 1080)
+            .filter("loop", loop=-1, size=1)
+            .filter("fps", 25)
+        )
+    return ffmpeg.input(path, stream_loop=-1).video
+
+
+def _composite_cdg_over_background(cdg: Any, background: Any) -> Any:
+    """Overlay the upscaled CDG lyrics, with a synthesized black rim, onto media.
+
+    Mirrors splash.html's #cdg-outline filter server-side, for players that
+    cannot key the CDG themselves: key the black raster out and dilate a black
+    copy under the glyphs so they stay legible over any media.
+
+    The whole key-and-rim composite is built at the CDG's ~300x216 native
+    raster; only the single finished layer is nearest-neighbor upscaled to 1080
+    and overlaid on the media once. Doing the per-pixel work before the ~25x
+    upscale is far cheaper, and because neighbor scaling only replicates pixels,
+    the result is identical to building it at 1080. One dilation at native
+    becomes a ~5px rim once scaled, standing in for the three passes that ran at
+    1080.
+    """
+    keyed = cdg.filter("format", "rgba").filter("colorkey", "0x000000", 0.1, 0.0)
+    split = keyed.filter_multi_output("split", 3)
+    glyphs, rim_src, mask_src = split[0], split[1], split[2]
+    mask = mask_src.filter("alphaextract").filter("dilation")
+    rim = ffmpeg.filter([rim_src.filter("lutrgb", r=0, g=0, b=0), mask], "alphamerge")
+    outlined = ffmpeg.overlay(rim, glyphs).filter("scale", -1, 1080, flags="neighbor")
+    return ffmpeg.overlay(background, outlined, x="(W-w)/2", y="(H-h)/2")
 
 
 def build_ffmpeg_cmd(
@@ -39,6 +90,8 @@ def build_ffmpeg_cmd(
     buffer_fully_before_playback: bool = False,
     avsync: float = 0,
     cdg_pixel_scaling: bool = False,
+    cdg_background_path: str | None = None,
+    cdg_background_is_image: bool = False,
 ) -> Any:
     """Build an ffmpeg command for transcoding media.
 
@@ -51,13 +104,19 @@ def build_ffmpeg_cmd(
         normalize_audio: Whether to apply loudness normalization.
         force_mp4_encoding: If True, force mp4 encoding.
         avsync: Audio/video sync adjustment in seconds.
-        cdg_pixel_scaling: Enable pixel scaling for CDG rendering.
+        cdg_pixel_scaling: Nearest-neighbor upscale CDG server-side, for
+            players that cannot pixel-scale it themselves (e.g. TV browsers).
+        cdg_background_path: A screened 1080p image or H.264 clip to composite
+            behind the CDG lyrics. Only used with cdg_pixel_scaling.
+        cdg_background_is_image: Whether that background is a still, not a clip.
 
     Returns:
         ffmpeg stream object ready to execute with run_async().
     """
     avsync = float(avsync)
-    is_cdg = fr.cdg_file_path is not None
+    is_cdg = fr.cdg_file_path is not None or fr.cdg_stream is not None
+    # Full-frame photographic output, so the CDG 500k graphics tier no longer fits.
+    is_cdg_composite = is_cdg and cdg_pixel_scaling and cdg_background_path is not None
     is_transposed = semitones != 0
 
     if fr.file_path is None:
@@ -76,7 +135,7 @@ def build_ffmpeg_cmd(
 
     # Optimize bitrate: CDG is simple graphics (500k), video files need more
     # Pi 3B+ struggles with 5M in real-time, 2M provides better stability
-    if is_cdg:
+    if is_cdg and not is_cdg_composite:
         vbitrate = "500k"
     elif using_hardware_encoder:
         vbitrate = "2M"
@@ -111,12 +170,37 @@ def build_ffmpeg_cmd(
     # Video source: CDG input or original video stream
     if is_cdg:
         logging.info("Playing CDG/MP3 file: " + fr.file_path)
-        cdg_input = ffmpeg.input(fr.cdg_file_path, copyts=None)
+        if fr.cdg_stream is not None:
+            # Decoded from an .mcg; the caller writes it to ffmpeg's stdin
+            cdg_input = ffmpeg.input("pipe:", f="cdg", copyts=None)
+        else:
+            cdg_input = ffmpeg.input(fr.cdg_file_path, copyts=None)
         video = cdg_input.video.filter("fps", fps=25)
-        if cdg_pixel_scaling:
-            video = video.filter("scale", -1, 720, flags="neighbor")
+        # CDG graphics end 7-17s before the music, and Chromium 150+ stops at the
+        # shorter track rather than playing through, so "ended" never fires (#942).
+        # 600s is a ceiling on any outro; -t trims back to the audio length.
+        video = video.filter("tpad", stop_mode="clone", stop_duration=600)
+        # CDG is pixel art at a ~300x216 native canvas. A Chromium kiosk
+        # pixel-scales the <video> itself (image-rendering, in splash.html), so
+        # it is crisp with no server cost. Engines that ignore image-rendering
+        # on video (WebKit, some smart TVs) leave CDG soft; for such a player an
+        # admin opts into this server-side nearest-neighbor upscale to 1080 (1:1
+        # on a 1080 panel). Off by default: it adds encode cost and a low-powered
+        # kiosk (Pi 3B+) cannot software-decode 1080.
+        if is_cdg_composite:
+            background = _cdg_background_input(cdg_background_path, cdg_background_is_image)
+            video = _composite_cdg_over_background(video, background)
+        elif cdg_pixel_scaling:
+            video = video.filter("scale", -1, 1080, flags="neighbor")
     else:
         video = input.video
+
+    # Trim the padded output back to the audio. fr.duration is the exact probed
+    # length (reused from the stored value on a replay, so no re-probe), and
+    # avsync shifts the audio after the probe, so fold it into the cut.
+    cdg_opts: dict[str, Any] = {"pix_fmt": "yuv420p"}
+    if is_cdg and fr.duration:
+        cdg_opts["t"] = fr.duration + avsync
 
     # Build output based on format
     if force_mp4_encoding:
@@ -134,13 +218,26 @@ def build_ffmpeg_cmd(
             f="mp4",
             video_bitrate=vbitrate,
             movflags=movflags,
-            **({"pix_fmt": "yuv420p"} if is_cdg else {}),
+            **(cdg_opts if is_cdg else {}),
         )
     else:
         # HLS format with fMP4 segments
         # Both MP4 and HLS streaming modes use this - difference is in serving:
         # - mp4: Stream concatenates init + segments for progressive playback
         # - hls: Browser requests segments via .m3u8 playlist
+        # Segments can only start on a keyframe. When re-encoding, x264's default
+        # 10s GOP overrides hls_time and playback buffers a far larger lead than
+        # hls_time implies, so force a keyframe every hls_segment_seconds and tie
+        # the two to one value. A copied stream (direct-play .mp4) has no encoder
+        # to instruct and keeps its source keyframes, so the option is omitted
+        # there rather than silently ignored.
+        hls_segment_seconds = 3
+        extra_opts = {
+            "fps_mode": "cfr",
+            "avoid_negative_ts": "make_zero",
+        }
+        if vcodec != "copy":
+            extra_opts["force_key_frames"] = f"expr:gte(t,n_forced*{hls_segment_seconds})"
         output = ffmpeg.output(
             audio,
             video,
@@ -152,19 +249,15 @@ def build_ffmpeg_cmd(
             ar=48000,  # Standard sample rate
             preset="ultrafast",
             f="hls",
-            hls_time=3,
+            hls_time=hls_segment_seconds,
             hls_list_size=0,
             hls_playlist_type="event",
             hls_segment_type="fmp4",
             hls_fmp4_init_filename=fr.init_filename,
             hls_segment_filename=fr.segment_pattern,
             video_bitrate=vbitrate,
-            # CDG needs pix_fmt for proper color space
-            **({"pix_fmt": "yuv420p"} if is_cdg else {}),
-            **{
-                "vsync": "cfr",
-                "avoid_negative_ts": "make_zero",
-            },
+            **(cdg_opts if is_cdg else {}),
+            **extra_opts,
         )
 
     args = output.get_args()

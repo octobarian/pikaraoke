@@ -4,1157 +4,1841 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version:  1.1.1\n"
+"Project-Id-Version: 1.1.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-03-10 22:42-0700\n"
+"POT-Creation-Date: 2026-12-27 16:40+1100\n"
 "PO-Revision-Date: 2026-02-13 11:48+0700\n"
 "Last-Translator: birudanoranye@gmail.com\n"
-"Language: id_ID\n"
 "Language-Team: Indonesian <LL@li.org>\n"
-"Plural-Forms: nplurals=1; plural=0\n"
+"Language: id_ID\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.9.1\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: karaoke.py:455
+msgid ""
+"The song library stopped syncing - a drive may be unmounted. Reconnect it "
+"and sync again."
+msgstr ""
+"Pustaka lagu berhenti menyinkronkan; mungkin sebuah drive terlepas. "
+"Sambungkan kembali dan sinkronkan lagi."
+
+# auto-translated
+#. Button on the library-unmounted alert; jumps to the Sync Now control.
+#. Button to trigger a background library scan.
+#: karaoke.py:458 templates/settings.html:1029
+msgid "Sync Now"
+msgstr "Sinkronkan Sekarang"
+
+#: karaoke.py:498
+msgid "Database restored. Syncing against your songs."
+msgstr "Basis data dipulihkan. Menyinkronkan dengan lagu Anda."
+
+#: karaoke.py:507
+msgid "Database reset. Rebuilding from your songs."
+msgstr "Basis data disetel ulang. Membangun ulang dari lagu Anda."
 
 #. Message shown after the song is transposed, first is the semitones and then
 #. the song name
-#: karaoke.py:377
+#: karaoke.py:939
 #, python-format
 msgid "Transposing by %s semitones: %s"
 msgstr "Menggeser nada %s setengah nada: %s"
 
 #. Message shown after the volume is changed, will be followed by the volume
 #. level
-#: karaoke.py:393
+#: karaoke.py:952
 #, python-format
 msgid "Volume: %s"
 msgstr "Volume: %s"
 
-#: lib/download_manager.py:130
+#. Message shown after the song is skipped, will be followed by song name
+#: karaoke.py:984 lib/playback_controller.py:344
+#, python-format
+msgid "Skip: %s"
+msgstr "Lewati: %s"
+
+#. Error when a chosen password is shorter than the minimum length.
+#: lib/auth.py:47
+#, python-format
+msgid "Password must be at least %(min)d characters"
+msgstr "Kata sandi harus terdiri dari minimal %(min)d karakter"
+
+#. Error when a chosen password is longer than the maximum length.
+#: lib/auth.py:50
+#, python-format
+msgid "Password must be %(max)d characters or fewer"
+msgstr "Kata sandi harus terdiri dari maksimal %(max)d karakter"
+
+#. Message shown when someone who is not the host tries a host-only action.
+#: lib/auth.py:179
+msgid "You don't have permission to do that"
+msgstr "Anda tidak memiliki izin untuk melakukan itu"
+
+#. Admin alert counting failed downloads. %(num)d is the number.
+#: lib/download_manager.py:245
+#, python-format
+msgid "%(num)d download failed"
+msgid_plural "%(num)d downloads failed"
+msgstr[0] "%(num)d unduhan gagal"
+
+#. Button on the failed-downloads alert; opens the Queue page.
+#: lib/download_manager.py:255
+msgid "View queue"
+msgstr "Lihat antrian"
+
+#: lib/download_manager.py:295
 #, python-format
 msgid "Download queued (#%d): %s"
 msgstr "Antrian download (#%d): %s"
 
 #. Message shown when download is added and will start immediately
-#: lib/download_manager.py:134
+#: lib/download_manager.py:299
 #, python-format
 msgid "Download starting: %s"
 msgstr "Mulai mengunduh: %s"
 
 #. Message shown when download actually starts (after waiting in queue)
-#: lib/download_manager.py:222
+#: lib/download_manager.py:493
 #, python-format
 msgid "Downloading video: %s"
 msgstr "Sedang mengunduh video: %s"
 
-#: lib/download_manager.py:280
+#: lib/download_manager.py:519
 msgid "Error downloading song: "
 msgstr "Gagal mengunduh lagu: "
 
-#: lib/download_manager.py:300
+#: lib/download_manager.py:540
 #, python-format
 msgid "Downloaded and queued: %s"
 msgstr "Berhasil diunduh dan ditambahkan ke antrian: %s"
 
 #. Message shown after the download is completed but not queued
-#: lib/download_manager.py:304
+#: lib/download_manager.py:544
 #, python-format
 msgid "Downloaded: %s"
 msgstr "Telah diunduh: %s"
 
-#: lib/download_manager.py:328
+#: lib/download_manager.py:580
 msgid "Error queueing song: "
 msgstr "Gagal menambahkan lagu ke antrian: "
 
-#: lib/playback_controller.py:116
+# auto-translated
+#: lib/playback_controller.py:136
+#, python-format
+msgid "Song file not found: %s"
+msgstr "File lagu tidak ditemukan: %s"
+
+# auto-translated
+#: lib/playback_controller.py:166
 msgid "Stream was not playable! Skipping track"
-msgstr ""
+msgstr "Streaming tidak dapat diputar! Melewati jalur"
 
 #. Message shown when the song ends abnormally
-#: lib/playback_controller.py:145
+#: lib/playback_controller.py:308
 #, python-format
 msgid "Song ended abnormally: %s"
 msgstr "Lagu berhenti tidak normal: %s"
 
-#. Message shown after the song is skipped, will be followed by song name
-#: lib/playback_controller.py:169
-#, python-format
-msgid "Skip: %s"
-msgstr "Lewati: %s"
-
 #. Message shown after the song is resumed, will be followed by song name
-#: lib/playback_controller.py:185
+#: lib/playback_controller.py:360
 #, python-format
 msgid "Resume: %s"
 msgstr "Lanjutkan: %s"
 
+# auto-translated
 #. Message shown after the song is paused, will be followed by song name
-#: lib/playback_controller.py:188
-#, fuzzy, python-format
+#: lib/playback_controller.py:363
+#, python-format
 msgid "Pause: %s"
-msgstr "Volume: %s"
+msgstr "Jeda: %s"
 
-#: lib/preference_manager.py:133
+#: lib/preference_manager.py:157
 msgid "Your preferences were changed successfully"
 msgstr "Pengaturan Anda berhasil disimpan"
 
-#: lib/preference_manager.py:136 templates/info.html:19
+#: lib/preference_manager.py:160 templates/settings.html:19
 msgid "Something went wrong! Your preferences were not changed"
 msgstr "Terjadi kesalahan! Pengaturan tidak berhasil disimpan"
 
-#: lib/preference_manager.py:153
+#: lib/preference_manager.py:177
 msgid "Your preferences were cleared successfully"
 msgstr "Pengaturan berhasil dihapus"
 
-#: lib/preference_manager.py:156
+#: lib/preference_manager.py:180
 msgid "Something went wrong! Your preferences were not cleared"
 msgstr "Terjadi kesalahan! Pengaturan tidak berhasil dihapus"
 
-#: lib/queue_manager.py:111
-#, fuzzy, python-format
+# auto-translated
+#: lib/queue_manager.py:129
+#, python-format
 msgid "Song is already in the queue: %s"
-msgstr "Lagu berhasil ditambahkan ke antrian: %s"
+msgstr "Lagu sudah ada dalam antrian: %s"
 
-#: lib/queue_manager.py:119
+#: lib/queue_manager.py:137
 #, python-format
 msgid "You reached the limit of %s song(s) from an user in queue!"
 msgstr "Anda sudah mencapai batas %s lagu per pengguna dalam antrian!"
 
-#: lib/queue_manager.py:132
+#: lib/queue_manager.py:150
 #, python-format
 msgid "%s added to top of queue: %s"
 msgstr "%s ditambahkan ke posisi teratas antrian: %s"
 
-#: lib/queue_manager.py:141
+#: lib/queue_manager.py:159
 #, python-format
 msgid "%s added to the queue: %s"
 msgstr "%s ditambahkan ke antrian: %s"
 
-#: lib/queue_manager.py:153
+#: lib/queue_manager.py:174
 #, python-format
 msgid "Song added to the queue: %s"
 msgstr "Lagu berhasil ditambahkan ke antrian: %s"
 
 #. Message shown after the queue is cleared
-#: lib/queue_manager.py:194
+#. Title of the dialog confirming a clear of the whole song queue.
+#. Button label confirming a clear of the whole song queue.
+#: lib/queue_manager.py:253 templates/base.html:79 templates/base.html:83
 msgid "Clear queue"
 msgstr "Kosongkan antrian"
 
-#: lib/stream_manager.py:112
+#: lib/stream_manager.py:166
 #, python-format
 msgid "Error resolving file: %s"
 msgstr "Gagal membaca file: %s"
 
-#: lib/stream_manager.py:148
+# auto-translated
+#: lib/stream_manager.py:235
 msgid "Failed to prepare stream"
-msgstr ""
+msgstr "Gagal menyiapkan streaming"
 
-#. Message shown after starting the youtube-dl update.
-#: routes/admin.py:61
-msgid "Updating youtube-dl! Should take a minute or two... "
+#. Button on the update alert that opens the PiKaraoke download page.
+#: lib/version_check.py:69
+msgid "Download the update"
+msgstr "Unduh pembaruan"
+
+#. Admin alert announcing a newer PiKaraoke release. %(version)s is the
+#. release
+#. number.
+#: lib/version_check.py:84
+#, python-format
+msgid "PiKaraoke %(version)s is available"
+msgstr "PiKaraoke %(version)s tersedia"
+
+#. Admin alert when searches fail and yt-dlp can self-update here.
+#: lib/ytdl_health.py:27
+msgid "Searches are failing. Try updating yt-dlp."
+msgstr "Pencarian gagal. Coba perbarui yt-dlp."
+
+#. Button on the yt-dlp-broken alert; jumps to the Update yt-dlp control.
+#. Title of the dialog confirming an immediate update of yt-dlp.
+#. Text for the link which will try and update yt-dlp on the machine running
+#. Pikaraoke.
+#: lib/ytdl_health.py:29 templates/settings.html:144
+#: templates/settings.html:1124
+msgid "Update yt-dlp"
+msgstr "Perbarui yt-dlp"
+
+#. Admin alert when searches fail and yt-dlp cannot self-update here.
+#: lib/ytdl_health.py:34
+msgid "Searches are failing. yt-dlp cannot update itself on this platform."
+msgstr ""
+"Pencarian gagal. yt-dlp tidak dapat memperbarui dirinya sendiri di platform "
+"ini."
+
+#. Button on the yt-dlp-broken alert linking to the PiKaraoke releases.
+#: lib/ytdl_health.py:36
+msgid "How to update PiKaraoke"
+msgstr "Cara memperbarui PiKaraoke"
+
+#: lib/ytdl_health.py:49
+msgid ""
+"Searches are failing, but yt-dlp is already up to date. This is likely a "
+"YouTube change yt-dlp has not fixed yet; try again later."
+msgstr ""
+"Pencarian gagal, tetapi yt-dlp sudah versi terbaru. Ini kemungkinan karena "
+"perubahan YouTube yang belum diperbaiki yt-dlp; coba lagi nanti."
+
+#. Message shown after starting the yt-dlp update.
+#: routes/admin.py:111
+msgid "Updating yt-dlp! Should take a minute or two... "
 msgstr "Sedang memperbarui yt-dlp! Mohon tunggu 1–2 menit..."
 
-#. Message shown after trying to update youtube-dl without admin permissions.
-#: routes/admin.py:68
-msgid "You don't have permission to update youtube-dl"
-msgstr "Anda tidak memiliki izin untuk memperbarui yt-dlp"
-
-#. Message shown after trying to refresh the song list without admin
-#. permissions.
-#: routes/admin.py:80
-msgid "You don't have permission to refresh the song list"
-msgstr "Anda tidak memiliki izin untuk menyegarkan daftar lagu"
-
 #. Message shown after quitting pikaraoke.
-#: routes/admin.py:90
+#: routes/admin.py:132
 msgid "Exiting pikaraoke now!"
 msgstr "Menutup Pikaraoke sekarang!"
 
-#. Message shown after trying to quit pikaraoke without admin permissions.
-#: routes/admin.py:97
-msgid "You don't have permission to quit"
-msgstr "Anda tidak memiliki izin untuk keluar"
-
 #. Message shown after shutting down the system.
-#: routes/admin.py:107
+#: routes/admin.py:140
 msgid "Shutting down system now!"
 msgstr "Mematikan sistem sekarang!"
 
-#. Message shown after trying to shut down the system without admin
-#. permissions.
-#: routes/admin.py:114
-msgid "You don't have permission to shut down"
-msgstr "Anda tidak memiliki izin untuk mematikan sistem"
+#. Message shown when the system refuses to let pikaraoke shut it down.
+#: routes/admin.py:143
+msgid ""
+"Shutdown failed: pikaraoke does not have permission to power off this "
+"system."
+msgstr ""
+"Gagal mematikan: PiKaraoke tidak memiliki izin untuk mematikan sistem ini."
 
 #. Message shown after rebooting the system.
-#: routes/admin.py:124
+#: routes/admin.py:152
 msgid "Rebooting system now!"
 msgstr "Merestart sistem sekarang!"
 
-#. Message shown after trying to reboot the system without admin permissions.
-#: routes/admin.py:131
-msgid "You don't have permission to Reboot"
-msgstr "Anda tidak memiliki izin untuk merestart"
+#. Message shown when the system refuses to let pikaraoke reboot it.
+#: routes/admin.py:155
+msgid ""
+"Reboot failed: pikaraoke does not have permission to restart this system."
+msgstr ""
+"Gagal memulai ulang: PiKaraoke tidak memiliki izin untuk memulai ulang "
+"sistem ini."
 
 #. Message shown after expanding the filesystem.
-#: routes/admin.py:141
+#: routes/admin.py:165
 msgid "Expanding filesystem and rebooting system now!"
 msgstr "Sedang memperluas partisi dan akan restart sistem..."
 
+#. Message shown when the system refuses to let pikaraoke expand the
+#. filesystem.
+#: routes/admin.py:167
+msgid ""
+"Expand failed: pikaraoke does not have permission to resize the filesystem."
+msgstr ""
+"Gagal memperluas: PiKaraoke tidak memiliki izin untuk mengubah ukuran sistem"
+" berkas."
+
 #. Message shown after trying to expand the filesystem on a non-raspberry pi
 #. device.
-#: routes/admin.py:146
+#: routes/admin.py:171
 msgid "Cannot expand fs on non-raspberry pi devices!"
 msgstr "Tidak bisa memperluas partisi di perangkat non-Raspberry Pi!"
 
-#. Message shown after trying to expand the filesystem without admin
-#. permissions
-#: routes/admin.py:149
-msgid "You don't have permission to resize the filesystem"
-msgstr "Anda tidak memiliki izin untuk mengubah ukuran partisi"
-
 #. Message shown after logging in as admin successfully
-#: routes/admin.py:171
+#: routes/admin.py:183
 msgid "Admin mode granted!"
 msgstr "Mode admin diaktifkan!"
 
+#. Message shown after too many failed admin login attempts.
+#: routes/admin.py:188
+#, python-format
+msgid "Too many attempts. Try again in %(seconds)d seconds."
+msgstr "Terlalu banyak percobaan. Coba lagi dalam %(seconds)d detik."
+
 #. Message shown after failing to login as admin
-#: routes/admin.py:175
+#: routes/admin.py:195
 msgid "Incorrect admin password!"
 msgstr "Kata sandi admin salah!"
 
+# auto-translated
+#. Message shown after setting a new admin password.
+#: routes/admin.py:212
+msgid "Admin password set. Other devices will need to log in again."
+msgstr "Kata sandi admin disetel. Perangkat lain harus masuk lagi."
+
+# auto-translated
+#. Message shown after clearing the admin password, making everyone an admin.
+#: routes/admin.py:215
+msgid "Admin password cleared. Everyone is an admin again."
+msgstr "Kata sandi admin dihapus. Semua orang menjadi admin lagi."
+
 #. Message shown after logging out as admin successfully
-#: routes/admin.py:191
+#: routes/admin.py:227
 msgid "Logged out of admin mode!"
 msgstr "Telah keluar dari mode admin!"
 
+#: routes/backup_api.py:46
+msgid "Could not back up the current database. Nothing changed."
+msgstr "Tidak dapat mencadangkan basis data saat ini. Tidak ada yang berubah."
+
+#. Notification when writing a backup failed.
+#: routes/backup_api.py:80 templates/settings.html:426
+#: templates/settings.html:429
+msgid "Backup failed"
+msgstr "Pencadangan gagal"
+
+#: routes/backup_api.py:93 routes/backup_api.py:107 routes/backup_api.py:125
+msgid "Invalid backup name"
+msgstr "Nama cadangan tidak valid"
+
+# auto-translated
+#: routes/backup_api.py:95 routes/backup_api.py:109
+msgid "Backup not found"
+msgstr "Cadangan tidak ditemukan"
+
+#: routes/backup_api.py:114 templates/settings.html:502
+#: templates/settings.html:505
+msgid "Could not delete the backup"
+msgstr "Tidak dapat menghapus cadangan"
+
+#: routes/backup_api.py:129
+msgid "Backup not found or unreadable"
+msgstr "Cadangan tidak ditemukan atau tidak terbaca"
+
+#: routes/backup_api.py:139
+msgid "No backup file was uploaded"
+msgstr "Tidak ada berkas cadangan yang diunggah"
+
+#: routes/backup_api.py:143 routes/backup_api.py:167
+msgid "That file is not a PiKaraoke backup"
+msgstr "Berkas itu bukan cadangan PiKaraoke"
+
 #. Title of the button to accept the suggested name
-#: routes/batch_song_renamer.py:144
+#: routes/batch_song_renamer.py:136
 msgid "Accept suggested name"
 msgstr "Terima nama yang disarankan"
 
 #. Title of the files page.
-#. Page title for the page where the user can batch rename songs.
-#: routes/batch_song_renamer.py:152 templates/batch-song-renamer.html:133
+#: routes/batch_song_renamer.py:144
 msgid "Batch Song Renamer"
 msgstr "Pengganti Nama Lagu Massal"
 
-#. Message shown after trying to edit a song without specifying the filename.
-#: routes/batch_song_renamer.py:236
-msgid "Error: No filename parameters were specified!"
-msgstr "Gagal: tidak ada parameter nama file yang diberikan!"
+# auto-translated
+#: routes/batch_song_renamer.py:237
+#, python-format
+msgid "Error: Can't edit this song because it is queued or playing: %s"
+msgstr ""
+"Kesalahan: Tidak dapat mengedit lagu ini karena sedang dalam antrean atau "
+"diputar: %s"
 
-#: routes/batch_song_renamer.py:245 routes/files.py:150 routes/files.py:175
-msgid "Error: Can't edit this song because it is in the current queue: "
-msgstr "Gagal mengedit: lagu ini sedang ada di antrian: "
-
-#. Message shown after trying to rename a file to a name that already exists.
-#: routes/batch_song_renamer.py:259 routes/files.py:183
+#: routes/batch_song_renamer.py:244
 #, python-format
 msgid "Error renaming file: '%s' to '%s', Filename already exists"
 msgstr "Gagal mengganti nama: '%s' → '%s', nama file sudah ada"
 
-#. Title of the files page.
-#. Navigation link for the page where the user can add existing songs to the
-#. queue.
-#: routes/files.py:110 templates/base.html:215
-msgid "Browse"
-msgstr "Jelajahi"
+# auto-translated
+#: routes/batch_song_renamer.py:253 routes/files.py:342
+msgid ""
+"This song started playing while you were editing it. Rename it when it "
+"finishes."
+msgstr ""
+"Lagu ini mulai diputar saat Anda mengeditnya. Ganti namanya jika sudah "
+"selesai."
 
-#. Message shown after trying to delete a song that is in the queue.
-#: routes/files.py:126
-msgid "Error: Can't delete this song because it is in the current queue"
-msgstr "Gagal menghapus: lagu ini sedang ada di antrian"
+# auto-translated
+#. Message shown after a rename failed. Followed by the system error.
+#: routes/batch_song_renamer.py:258 routes/files.py:348
+#, python-format
+msgid "Error renaming file: %s"
+msgstr "Kesalahan saat mengganti nama file: %s"
 
-#. Message shown after deleting a song. Followed by the song path
-#: routes/files.py:134
+# auto-translated
+#. Title of the page listing the songs already on this machine.
+#. Navigation link for the page listing songs already on this machine.
+#: routes/files.py:217 templates/base.html:908 templates/base.html:911
+msgid "Songs"
+msgstr "Lagu"
+
+# auto-translated
+#. Message shown after trying to delete a song that is queued or playing.
+#: routes/files.py:248
+msgid "Error: Can't delete this song because it is queued or playing"
+msgstr ""
+"Kesalahan: Tidak dapat menghapus lagu ini karena sedang dalam antrean atau "
+"sedang diputar"
+
+#. Message shown after a delete failed. Followed by the system error.
+#: routes/files.py:257
+#, python-format
+msgid "Error deleting file: %s"
+msgstr "Kesalahan saat menghapus berkas: %s"
+
+#: routes/files.py:261
 #, python-format
 msgid "Song deleted: %s"
 msgstr "Lagu dihapus: %s"
 
-#: routes/files.py:193
+# auto-translated
+#. Title of the page where a song can be renamed.
+#: routes/files.py:273
+msgid "Rename Song"
+msgstr "Ganti Nama Lagu"
+
+# auto-translated
+#. Message shown after trying to rename the song that is playing.
+#: routes/files.py:295
+msgid "This song is playing. Rename it when it finishes."
+msgstr "Lagu ini sedang diputar. Ganti namanya jika sudah selesai."
+
+# auto-translated
+#. Message shown after saving the rename page with an empty name.
+#: routes/files.py:316
+msgid "Enter a name for this song."
+msgstr "Masukkan nama untuk lagu ini."
+
+# auto-translated
+#: routes/files.py:322
+msgid ""
+"This song is no longer in the library. It may have been renamed or deleted "
+"from another device."
+msgstr ""
+"Lagu ini sudah tidak ada lagi di perpustakaan. Mungkin telah diganti namanya"
+" atau dihapus dari perangkat lain."
+
+# auto-translated
+#. Message shown after trying to rename a song to a name already in use.
+#: routes/files.py:334
 #, python-format
-msgid "Error renaming file: '%s' to '%s', %s"
-msgstr "Gagal mengganti nama: '%s' → '%s', %s"
+msgid "A song called '%s' already exists."
+msgstr "Lagu berjudul '%s' sudah ada."
 
 #. Message shown after renaming a file.
-#: routes/files.py:199
+#: routes/files.py:353
 #, python-format
 msgid "Renamed file: %s to %s"
 msgstr "Nama file diubah: %s → %s"
 
-#: routes/info.py:100
-msgid "CPU usage query unsupported"
-msgstr "Tidak mendukung pengecekan penggunaan CPU"
-
-#. Message shown after trying to change preferences without admin permissions.
-#: routes/preferences.py:42
-msgid "You don't have permission to change preferences"
-msgstr "Anda tidak memiliki izin mengubah pengaturan"
-
-#. Message shown after trying to clear preferences without admin permissions.
-#: routes/preferences.py:59
-msgid "You don't have permission to clear preferences"
-msgstr "Anda tidak memiliki izin menghapus pengaturan"
-
-#. Message shown after adding random tracks
-#: routes/queue.py:83
-#, python-format
-msgid "Added %s random tracks"
-msgstr "Menambahkan %s lagu acak"
-
-#. Message shown after running out songs to add during random track addition
-#: routes/queue.py:86
-msgid "Ran out of songs!"
-msgstr "Lagu sudah habis!"
-
-#. Message shown when non-admin tries to edit queue
-#: routes/queue.py:118
-msgid "Unauthorized"
-msgstr "Tidak diizinkan"
-
-#: routes/queue.py:128
-msgid "Cleared the queue!"
-msgstr "Antrian telah dikosongkan!"
-
-#: routes/queue.py:140
-msgid "Moved to top of queue"
-msgstr "Dipindah ke posisi teratas antrian"
-
-#: routes/queue.py:141
-msgid "Moved to bottom of queue"
-msgstr "Dipindah ke posisi terbawah antrian"
-
-#: routes/queue.py:142
-msgid "Moved up in queue"
-msgstr "Naik satu posisi dalam antrian"
-
-#: routes/queue.py:143
-msgid "Moved down in queue"
-msgstr "Turun satu posisi dalam antrian"
-
-#: routes/queue.py:144
-msgid "Deleted from queue"
-msgstr "Dihapus dari antrian"
-
-#: routes/queue.py:147
-#, fuzzy
-msgid "Error moving to top of queue"
-msgstr "Gagal memindahkan ke atas"
-
-#: routes/queue.py:148
-#, fuzzy
-msgid "Error moving to bottom of queue"
-msgstr "Dipindah ke posisi terbawah antrian"
-
-#: routes/queue.py:149
-msgid "Error moving up in queue"
-msgstr "Gagal memindahkan ke atas"
-
-#: routes/queue.py:150
-msgid "Error moving down in queue"
-msgstr "Gagal memindahkan ke bawah"
-
-#: routes/queue.py:151
-msgid "Error deleting from queue"
-msgstr "Gagal menghapus dari antrian"
-
-#: routes/splash.py:24
-msgid "Never sing again... ever."
-msgstr "Jangan nyanyi lagi... selamanya."
-
-#: routes/splash.py:25
-msgid "That was a really good impression of a dying cat!"
-msgstr "Itu sangat mirip suara kucing sekarat!"
-
-#: routes/splash.py:26
-msgid "Thank God it's over."
-msgstr "Syukurlah sudah selesai."
-
-#: routes/splash.py:27
-msgid "Pass the mic, please!"
-msgstr "Tolong serahkan mikrofonnya!"
-
-#: routes/splash.py:28
-msgid "Well, I'm sure you're very good at your day job."
-msgstr "Yah, pasti kamu jago di pekerjaan sehari-hari."
-
-#: routes/splash.py:31
-msgid "I've seen better."
-msgstr "Sudah pernah dengar yang lebih bagus."
-
-#: routes/splash.py:32
-msgid "Ok... just ok."
-msgstr "Oke... biasa saja."
-
-#: routes/splash.py:33
-msgid "Not bad for an amateur."
-msgstr "Lumayan untuk pemula."
-
-#: routes/splash.py:34
-msgid "You put on a decent show."
-msgstr "Penampilan yang cukup bagus."
-
-#: routes/splash.py:35
-msgid "That was... something."
-msgstr "Itu... lumayan unik."
-
-#: routes/splash.py:38
-msgid "Congratulations! That was unbelievable!"
-msgstr "Selamat! Luar biasa sekali!"
-
-#: routes/splash.py:39
-msgid "Wow, have you tried auditioning for The Voice?"
-msgstr "Wah, pernah ikut audisi The Voice belum?"
-
-#: routes/splash.py:40
-msgid "Please, sing another one!"
-msgstr "Tolong nyanyi satu lagu lagi!"
-
-#: routes/splash.py:41
-msgid "You rock! You know that?!"
-msgstr "Kamu keren banget! Sadar ngga sih?!"
-
-#: routes/splash.py:42
-msgid "Woah, who let Freddie Mercury in here?"
-msgstr "Wah, siapa yang ngajak Freddie Mercury masuk ke sini?"
-
-#: routes/stream.py:238
-msgid "Failed to stream subtitle: "
-msgstr "Gagal memutar subtitle: "
-
-#. Prompt to change the username displayed next to queued songs. CURRENT_NAME
-#. is replaced with the name
-#: templates/base.html:25
-msgid ""
-"Do you want to change the name of the person using this device? This will"
-" show up on queued songs. Current: CURRENT_NAME"
-msgstr ""
-"Apakah Anda ingin mengganti nama pengguna perangkat ini? Nama ini akan "
-"muncul di samping lagu yang diantrikan. Nama saat ini: CURRENT_NAME"
-
-#. Confirmation prompt to clear entire queue. User must type ok to confirm
-#: templates/base.html:27
-msgid "Are you sure you want to clear the ENTIRE queue? Type ok to continue"
-msgstr "Yakin ingin mengosongkan SELURUH antrian? Ketik ok untuk melanjutkan"
-
-#. Confirmation dialog when removing a song from the queue. SONG_TITLE is
-#. replaced with the title
-#: templates/base.html:29
-msgid "Are you sure you want to delete SONG_TITLE from the queue?"
-msgstr "Yakin ingin menghapus SONG_TITLE dari antrian?"
-
-#. Confirmation dialog when permanently deleting a song file from the library
-#: templates/base.html:31
-msgid "Are you sure you want to delete this song from the library?"
-msgstr "Yakin ingin menghapus lagu ini dari pustaka?"
-
-#. Prompt which asks the user their name when they first try to add to the
-#. queue.
-#: templates/base.html:87
-msgid ""
-"Please enter your name. This will show up next to the songs you queue up "
-"from this device."
-msgstr ""
-"Masukkan nama Anda. Nama ini akan muncul di samping lagu yang Anda "
-"masukkan ke antrian dari perangkat ini."
-
-#. Navigation link for the home page.
-#: templates/base.html:199
-msgid "Home"
-msgstr "Beranda"
-
-#. Navigation link for the queue page.
-#: templates/base.html:205 templates/queue.html:492
-msgid "Queue"
-msgstr "Antrian"
-
-#. Navigation link for the search page add songs to the queue.
-#. Submit button on the search form for searching YouTube.
-#: templates/base.html:210 templates/search.html:589
-msgid "Search"
-msgstr "Cari"
-
-#. Message about the wait for loading the songs
-#: templates/batch-song-renamer.html:136
-#, fuzzy
-msgid ""
-"The loading process may take a few seconds, as the song titles are "
-"compared online. Loading time may vary\n"
-"\tbased on your internet connection."
-msgstr ""
-"Proses memuat mungkin memakan waktu beberapa detik karena judul lagu "
-"dibandingkan secara daring. Lama pemuatan tergantung koneksi internet "
-"Anda."
-
-#. Label which displays that all songs are being shown
-#: templates/batch-song-renamer.html:141
-#, fuzzy
-msgid ""
-"Showing all\n"
-"\tsongs"
-msgstr "Menampilkan semua lagu"
-
-#. Button which changes to show only the songs to rename
-#: templates/batch-song-renamer.html:144
-msgid "Show only songs to rename"
-msgstr "Tampilkan hanya lagu yang perlu diganti nama"
-
-#. Label which displays that only songs to rename are being shown.
-#: templates/batch-song-renamer.html:147
-#, fuzzy
-msgid ""
-"Showing only songs\n"
-"\tto rename"
-msgstr "Hanya menampilkan lagu yang perlu diganti nama"
-
-#. Button which changes to show all songs
-#: templates/batch-song-renamer.html:150
-msgid "Show all songs"
-msgstr "Tampilkan semua lagu"
-
-#. Message displaying that the songs are currently being loaded
-#: templates/batch-song-renamer.html:158
-msgid "Loading songs..."
-msgstr "Memuat daftar lagu..."
-
-#. Warning when no suggested tracks are found for a search.
-#: templates/edit.html:30
-msgid "No suggestion!"
-msgstr "Tidak ada saran!"
-
-#. Page title for the page where a song can be edited.
-#: templates/edit.html:55
-msgid "Edit Song"
-msgstr "Edit Lagu"
-
-#. Label on the control to edit the song's name
-#: templates/edit.html:69
-msgid "Edit Song Name"
-msgstr "Ubah Judul Lagu"
-
-#. Label on button which auto formats the song's title.
-#: templates/edit.html:76
-msgid "Auto-format"
-msgstr "Format otomatis"
-
-#. Label on button which swaps the order of the artist and song in the title.
-#: templates/edit.html:78
-msgid "Swap artist/song order"
-msgstr "Tukar urutan artis/judul"
-
-#. Label on button which saves the changes.
-#: templates/edit.html:89
-msgid "Save"
-msgstr "Simpan"
-
-#: templates/edit.html:94
-msgid "Cancel"
-msgstr ""
-
-#. Label on button which deletes the current song.
-#: templates/edit.html:105
-msgid "Delete this song"
-msgstr "Hapus lagu ini"
-
-#. Label which displays that the songs are currently sorted by
-#. alphabetical order.
-#: templates/files.html:92
-msgid "Sorted Alphabetically"
-msgstr "Diurutkan berdasarkan abjad"
-
-#. Button which changes how the songs are sorted so they become sorted by date.
-#: templates/files.html:94
-#, fuzzy
-msgid ""
-"Sort by\n"
-"\t\t\tDate"
-msgstr "Diurutkan berdasarkan tanggal"
-
-#. Label which displays that the songs are currently sorted by
-#. date.
-#: templates/files.html:98
-msgid "Sorted by date"
-msgstr "Diurutkan berdasarkan tanggal"
-
-#. Button which changes how the songs are sorted so they become sorted by name.
-#: templates/files.html:100
-#, fuzzy
-msgid ""
-"Sort by\n"
-"\t\t\tAlphabetical"
-msgstr "Urutkan berdasarkan abjad"
-
-#. Button to open the batch song renamer page.
-#: templates/files.html:107
-msgid "Edit all songs"
-msgstr "Edit semua lagu"
-
-#. Message which shows in the "Now Playing" section when there is no song
-#. currently playing
-#: templates/home.html:35
-msgid "Nothing is playing right now."
-msgstr "Belum ada lagu yang diputar."
-
-#. Title text for the icon marking the next person to sing.
-#: templates/home.html:43
-msgid "Next singer"
-msgstr "Penyanyi berikutnya"
-
-#. Alternative text for the "Up next" section if no more songs are queued up.
-#: templates/home.html:46
-msgid "No song is queued."
-msgstr "Belum ada lagu di antrian."
-
-#. Confirmation message when clicking a button to skip a track.
-#: templates/home.html:134
-msgid ""
-"Are you sure you want to skip this track? If you didn't add this song, "
-"ask permission first!"
-msgstr ""
-"Yakin ingin melewati lagu ini? Jika bukan Anda yang menambahkannya, "
-"mintalah izin terlebih dahulu!"
-
-#. Header showing the currently playing song.
-#: templates/home.html:181
+#. Title of the home page, which shows the song playing now.
+#: routes/home.py:26 templates/home.html:127
 msgid "Now Playing"
 msgstr "Sedang Diputar"
 
-#. Title for the section displaying the next song to be played.
-#: templates/home.html:194
-msgid "Next Song"
-msgstr "Lagu Berikutnya"
+#. Title of the page with the QR code to join and the system information.
+#. Menu link to the page with the QR code to join and the system information.
+#: routes/info.py:28 templates/base.html:995
+msgid "Info"
+msgstr "Info"
 
-#. Title of the box with controls such as pause and skip.
-#: templates/home.html:201
-msgid "Player Control"
-msgstr "Kontrol Pemutar"
+#: routes/info.py:57
+msgid "CPU usage query unsupported"
+msgstr "Tidak mendukung pengecekan penggunaan CPU"
 
-#. Title attribute on the button to play or pause the current song.
-#: templates/home.html:205
-msgid "Restart Song"
-msgstr "Putar ulang dari awal"
+#. Title of the queue page.
+#. Navigation link for the queue page.
+#. Header of the settings section for the rules of the song queue.
+#: routes/queue.py:28 templates/base.html:899 templates/base.html:901
+#: templates/settings.html:852
+msgid "Queue"
+msgstr "Antrian"
 
-#. Title attribute on the button to skip to the next song.
-#: templates/home.html:207
-msgid "Play/Pause"
-msgstr "Putar/Jeda"
+# auto-translated
+#. Error when a song is queued without a name
+#. Error when a download is requested without a name
+#. Error when starting a session without supplying a name
+#. Error when renaming a session without supplying a name
+#. Error when a song is favourited without a name.
+#. Error when a rename is submitted without a new name.
+#: routes/queue_api.py:47 routes/search_api.py:54 routes/sessions_api.py:86
+#: routes/sessions_api.py:141 routes/singers_api.py:51
+#: routes/singers_api.py:97
+msgid "A name is required"
+msgstr "Diperlukan nama"
 
-#: templates/home.html:209
-msgid "Stop Current Song"
-msgstr "Hentikan lagu saat ini"
+#. Error when a queued name is longer than the limit.
+#. Error when a favouriting name is longer than the limit.
+#. Error when a renaming name is longer than the limit.
+#: routes/queue_api.py:51 routes/singers_api.py:55 routes/singers_api.py:101
+#, python-format
+msgid "Name must be %(max)d characters or fewer"
+msgstr "Nama harus terdiri dari maksimal %(max)d karakter"
+
+#. Error when a singer name contains disallowed HTML angle brackets
+#: routes/queue_api.py:56 routes/search_api.py:57 routes/singers_api.py:60
+#: routes/singers_api.py:105
+msgid "Invalid singer name"
+msgstr "Nama penyanyi tidak valid"
+
+#. Message shown after running out songs to add during random track addition
+#: routes/queue_api.py:94
+msgid "Ran out of songs!"
+msgstr "Lagu sudah habis!"
+
+# auto-translated
+#. Error when trying to queue a song that is not in the library
+#: routes/queue_api.py:168
+msgid "Song is not in the library"
+msgstr "Lagu tidak ada di pustaka"
+
+#. Error when queueing under a name the host merged into another. %(name)s is
+#. the surviving name.
+#. Error when starring under a name the host merged into another. %(name)s is
+#. Error when setting a language under a name the host merged into another.
+#. %(name)s is the surviving name.
+#: routes/queue_api.py:178 routes/singers_api.py:80 routes/singers_api.py:181
+#, python-format
+msgid "This name was merged into %(name)s. Set your name to continue."
+msgstr ""
+"Nama ini digabungkan ke %(name)s. Tetapkan nama Anda untuk melanjutkan."
+
+#. Error when queueing under a password-protected name without being logged in
+#. to it.
+#. Error when acting under a password-protected name without being logged in
+#. to
+#. it.
+#: routes/queue_api.py:183 routes/singers_api.py:31
+msgid "This name is protected. Enter its password to continue."
+msgstr "Nama ini dilindungi. Masukkan kata sandinya untuk melanjutkan."
+
+#. Error when queueing under a name that needs a password set first
+#. (enforcement on).
+#. Error when a name needs a password set before it can be used (enforcement
+#. on).
+#: routes/queue_api.py:187 routes/singers_api.py:34
+msgid "This name needs a password. Set one to continue."
+msgstr "Nama ini memerlukan kata sandi. Tetapkan satu untuk melanjutkan."
+
+#: routes/search.py:48
+msgid "Search is currently unavailable. Ask the host to update yt-dlp."
+msgstr ""
+"Pencarian saat ini tidak tersedia. Minta host untuk memperbarui yt-dlp."
+
+#. Flash on the search page when the box has no internet connection.
+#: routes/search.py:54
+msgid "No internet connection, so new songs can't be searched."
+msgstr "Tidak ada koneksi internet, jadi lagu baru tidak dapat dicari."
+
+# auto-translated
+#. Title of the page used to get new songs into the library.
+#. Navigation link for the page used to get new songs into the library.
+#: routes/search.py:68 templates/base.html:914 templates/base.html:917
+msgid "Add New"
+msgstr "Tambahkan Baru"
+
+# auto-translated
+#. Error when a download or preview URL is not a valid YouTube video URL or ID
+#: routes/search_api.py:22
+msgid "Invalid YouTube URL"
+msgstr "URL YouTube tidak valid"
+
+# auto-translated
+#. Title of the session management page.
+#. Menu link to the karaoke session management page, only shown to the host.
+#: routes/sessions.py:64 templates/base.html:971
+msgid "Sessions"
+msgstr "Sesi"
+
+# auto-translated
+#. Title of the page logging everything that has been sung.
+#. Menu link to the log of everything that has been sung.
+#: routes/sessions.py:82 templates/base.html:965
+msgid "Play History"
+msgstr "Mainkan Sejarah"
+
+# auto-translated
+#. Title of the most-played songs and most active singers page.
+#. Menu link to the most-played songs and most active singers.
+#: routes/sessions.py:105 templates/base.html:960
+msgid "Rankings"
+msgstr "Peringkat"
+
+# auto-translated
+#. Error when resetting one session's plays without saying which session
+#: routes/sessions_api.py:116
+msgid "A session is required"
+msgstr "Diperlukan sesi"
+
+# auto-translated
+#: routes/sessions_api.py:199
+msgid "Play not found"
+msgstr "Pemutaran tidak ditemukan"
+
+# auto-translated
+#: routes/sessions_api.py:240 routes/sessions_api.py:244
+#: routes/sessions_api.py:258 routes/sessions_api.py:267
+#: routes/sessions_api.py:324
+msgid "Session not found"
+msgstr "Sesi tidak ditemukan"
+
+# auto-translated
+#: routes/sessions_api.py:293
+msgid "Played At"
+msgstr "Dimainkan Pada"
+
+# auto-translated
+#: routes/sessions_api.py:293
+msgid "Performer"
+msgstr "Pemain"
+
+# auto-translated
+#. Label before the name of the song the play log is filtered to.
+#. Play log column header for the song that was sung.
+#. Ranking table column header for the song that was sung.
+#: routes/sessions_api.py:293 templates/history.html:426
+#: templates/history.html:467 templates/rankings.html:96
+msgid "Song"
+msgstr "Lagu"
+
+# auto-translated
+#: routes/sessions_api.py:305
+msgid "PiKaraoke - Play History"
+msgstr "PiKaraoke - Mainkan Sejarah"
+
+# auto-translated
+#. Title of the settings page.
+#. Menu link to the settings and host controls page.
+#: routes/settings.py:33 templates/base.html:989
+msgid "Settings"
+msgstr "Pengaturan"
+
+# auto-translated
+#. Title of the admin page listing every singer, where they are merged and
+#. deleted.
+#. Menu link to the admin page listing singers, where they are merged and
+#. Header of the settings section for singer names and the password policy.
+#: routes/singers.py:30 templates/base.html:976 templates/settings.html:886
+msgid "Singers"
+msgstr "Penyanyi"
+
+#. Error when a device tries to rename a name it is not holding.
+#: routes/singers_api.py:138
+msgid "You can only change your own name"
+msgstr "Anda hanya dapat mengubah nama Anda sendiri"
+
+#. Error when renaming onto a name that already belongs to someone else.
+#: routes/singers_api.py:147
+msgid "That name is already taken"
+msgstr "Nama itu sudah dipakai"
+
+# auto-translated
+#. Error when renaming to or from a reserved system name.
+#. Error when merging a reserved system name.
+#: routes/singers_api.py:150 routes/singers_api.py:332
+msgid "That name is reserved"
+msgstr "Nama itu sudah dicadangkan"
+
+#. Error when an unknown interface-language code is submitted.
+#: routes/singers_api.py:176
+msgid "Unknown language"
+msgstr "Bahasa tidak dikenal"
+
+# auto-translated
+#. Error when changing a protected name's password without being logged in to
+#. it.
+#: routes/singers_api.py:230
+msgid "Log in to change this password"
+msgstr "Masuk untuk mengubah kata sandi ini"
+
+#: routes/singers_api.py:263
+msgid "Too many attempts"
+msgstr "Terlalu banyak percobaan"
+
+#. Error shown when a singer's password is wrong.
+#: routes/singers_api.py:268
+msgid "Incorrect password"
+msgstr "Kata sandi salah"
+
+# auto-translated
+#. Error when a singer named for a merge or delete no longer exists.
+#: routes/singers_api.py:335
+msgid "Singer not found"
+msgstr "Penyanyi tidak ditemukan"
+
+#: routes/splash.py:22
+msgid "Never sing again... ever."
+msgstr "Jangan nyanyi lagi... selamanya."
+
+#: routes/splash.py:23
+msgid "That was a really good impression of a dying cat!"
+msgstr "Itu sangat mirip suara kucing sekarat!"
+
+#: routes/splash.py:24
+msgid "Thank God it's over."
+msgstr "Syukurlah sudah selesai."
+
+#: routes/splash.py:25
+msgid "Pass the mic, please!"
+msgstr "Tolong serahkan mikrofonnya!"
+
+#: routes/splash.py:26
+msgid "Well, I'm sure you're very good at your day job."
+msgstr "Yah, pasti kamu jago di pekerjaan sehari-hari."
+
+#: routes/splash.py:29
+msgid "I've seen better."
+msgstr "Sudah pernah dengar yang lebih bagus."
+
+#: routes/splash.py:30
+msgid "Ok... just ok."
+msgstr "Oke... biasa saja."
+
+#: routes/splash.py:31
+msgid "Not bad for an amateur."
+msgstr "Lumayan untuk pemula."
+
+#: routes/splash.py:32
+msgid "You put on a decent show."
+msgstr "Penampilan yang cukup bagus."
+
+#: routes/splash.py:33
+msgid "That was... something."
+msgstr "Itu... lumayan unik."
+
+#: routes/splash.py:36
+msgid "Congratulations! That was unbelievable!"
+msgstr "Selamat! Luar biasa sekali!"
+
+#: routes/splash.py:37
+msgid "Wow, have you tried auditioning for The Voice?"
+msgstr "Wah, pernah ikut audisi The Voice belum?"
+
+#: routes/splash.py:38
+msgid "Please, sing another one!"
+msgstr "Tolong nyanyi satu lagu lagi!"
+
+#: routes/splash.py:39
+msgid "You rock! You know that?!"
+msgstr "Kamu keren banget! Sadar ngga sih?!"
+
+#: routes/splash.py:40
+msgid "Woah, who let Freddie Mercury in here?"
+msgstr "Wah, siapa yang ngajak Freddie Mercury masuk ke sini?"
+
+#: routes/stream.py:275
+msgid "Failed to stream subtitle: "
+msgstr "Gagal memutar subtitle: "
+
+#. Error on an uploaded zip that is not a readable archive.
+#: routes/upload.py:61
+msgid "Not a valid zip file"
+msgstr "Bukan berkas zip yang valid"
+
+#. Error on an uploaded zip whose contents would be too large once unpacked.
+#: routes/upload.py:67
+msgid "Zip contents are too large"
+msgstr "Isi zip terlalu besar"
+
+#. Error on an uploaded zip that is not a matching CDG+MP3 karaoke package.
+#: routes/upload.py:77
+msgid "Zip must contain a matching CDG and MP3"
+msgstr "Zip harus berisi CDG dan MP3 yang cocok"
+
+#. Error on an uploaded file whose type the library does not accept.
+#: routes/upload.py:103 templates/upload.html:123
+msgid "Unsupported file type"
+msgstr "Jenis berkas tidak didukung"
+
+#. Error on an uploaded .cdg with no .mp3 of the same name beside it.
+#: routes/upload.py:108
+msgid "A CDG needs its matching MP3"
+msgstr "CDG memerlukan MP3 yang cocok"
+
+#. Error on an uploaded .ass subtitle with no video of the same name beside
+#. it.
+#: routes/upload.py:110
+msgid "A subtitle needs its matching video"
+msgstr "Subtitel memerlukan video yang cocok"
+
+#. Error when two playable files share one name, so neither is clearly the
+#. song.
+#: routes/upload.py:113
+msgid "Only one song per file name"
+msgstr "Hanya satu lagu per nama berkas"
+
+#. Error on a .cdg uploaded next to something other than an .mp3.
+#: routes/upload.py:119
+msgid "A CDG goes with an MP3"
+msgstr "CDG berpasangan dengan MP3"
+
+#. Error on an .ass subtitle uploaded next to something other than a video.
+#: routes/upload.py:122
+msgid "A subtitle goes with a video"
+msgstr "Subtitel berpasangan dengan video"
+
+#. Error on a lone .mp3, which cannot play without its .cdg graphics.
+#: routes/upload.py:125
+msgid "An MP3 needs its matching CDG"
+msgstr "MP3 memerlukan CDG yang cocok"
+
+# auto-translated
+#. Error on an uploaded file whose name is empty once illegal characters go.
+#: routes/upload.py:140
+msgid "Invalid file name"
+msgstr "Nama berkas tidak valid"
+
+#. Error shown when an uploaded file could not be written to disk.
+#: routes/upload.py:159
+msgid "Could not save file"
+msgstr "Tidak dapat menyimpan berkas"
+
+#. Title of the page for uploading karaoke files from this device.
+#: routes/upload.py:175
+msgid "Upload Files"
+msgstr "Unggah Berkas"
+
+#. Title of the Wi-Fi setup page.
+#. Menu link to the Wi-Fi setup page, only shown on a Raspberry Pi.
+#: routes/wifi.py:27 templates/base.html:982
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+# auto-translated
+#. Header of the section listing conditions that need the host's attention.
+#. Accessible label for the navbar bell linking to the admin alerts.
+#: templates/alerts_section.html:7 templates/base.html:935
+#: templates/base.html:937
+msgid "Alerts"
+msgstr "Pemberitahuan"
+
+#. Title of the identity dialog when a nameless device is joining in.
+#: templates/base.html:51 templates/base.html:922 templates/base.html:925
+msgid "Join in"
+msgstr "Bergabung"
+
+#. Title of the identity dialog when an existing singer edits their profile.
+#: templates/base.html:53
+msgid "Profile"
+msgstr "Profil"
+
+#. Primary button in the identity dialog while joining.
+#: templates/base.html:55
+msgid "Join"
+msgstr "Gabung"
+
+#. Primary button in the identity dialog when saving profile changes.
+#. Label on button which saves the changes.
+#. Button that saves a changed hotspot password.
+#: templates/base.html:57 templates/base.html:1087 templates/edit.html:167
+#: templates/wifi.html:37
+msgid "Save"
+msgstr "Simpan"
+
+#. Help under the name field when editing a profile, warning that saving
+#. renames the singer everywhere - queue, play history and favourites all
+#. move.
+#: templates/base.html:59
+msgid "Editing your name renames you everywhere."
+msgstr "Mengedit nama Anda akan mengubah nama Anda di mana saja."
+
+#. Toast confirming a singer renamed themselves. {name} is the new name.
+#: templates/base.html:61
+#, python-brace-format
+msgid "You are now {name}"
+msgstr "Anda sekarang {name}"
+
+#. Quiet button in the profile dialog that clears the name on this device.
+#. Button which logs the user out of admin mode.
+#: templates/base.html:63 templates/settings.html:1181
+msgid "Log out"
+msgstr "Keluar"
+
+#. Label on the interface-language picker in the profile dialog.
+#. Label for language selection dropdown
+#: templates/base.html:65 templates/settings.html:1091
+msgid "Language"
+msgstr "Bahasa"
+
+#. The picker's first option, keeping the interface in the host's chosen
+#. language.
+#: templates/base.html:67
+msgid "Host default"
+msgstr "Bahasa host"
+
+# auto-translated
+#. Label on the name field in the identity dialog.
+#. Button which sorts the songs by name.
+#. Singer list column header for the singer's name.
+#: templates/base.html:69 templates/files.html:517 templates/singers.html:541
+msgid "Name"
+msgstr "Nama"
+
+#. Hint under the name field noting the name is public.
+#: templates/base.html:71
+msgid "This name is visible to everyone."
+msgstr "Nama ini terlihat oleh semua orang."
+
+# auto-translated
+#. Placeholder shown in the empty name field of the identity dialog.
+#: templates/base.html:73
+msgid "Your name"
+msgstr "Nama Anda"
+
+#. Irreversibility line shown set apart in a confirmation dialog, warning the
+#. action cannot be reversed.
+#. Irreversibility line shown on its own beneath a destructive confirmation.
+#: templates/base.html:75 templates/singers.html:52 templates/singers.html:568
+msgid "This cannot be undone."
+msgstr "Tindakan ini tidak dapat dibatalkan."
+
+# auto-translated
+#. Button label confirming a deletion in a confirmation dialog.
+#. Button label confirming deletion of a session.
+#. Confirm button label in the delete-backup dialog.
+#. Button confirming the delete in the delete dialog.
+#. Button which deletes the selected singers.
+#: templates/base.html:77 templates/sessions.html:49
+#: templates/settings.html:493 templates/settings.html:1050
+#: templates/singers.html:54 templates/singers.html:515
+#: templates/singers.html:517
+msgid "Delete"
+msgstr "Hapus"
+
+#. Body of the dialog confirming a clear of the whole song queue.
+#: templates/base.html:81
+msgid "Remove every song from the queue?"
+msgstr "Keluarkan semua lagu dari antrian?"
+
+#. Title of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:85
+msgid "Delete song"
+msgstr "Hapus lagu"
+
+# auto-translated
+#. Body of the dialog confirming deletion of a song file from the library.
+#: templates/base.html:87
+msgid "Delete this song from the library?"
+msgstr "Hapus lagu ini dari pustaka?"
+
+# auto-translated
+#. Label showing the number of semitones for pitch shift. {value} is replaced
+#. with a number like +3 or -2.
+#: templates/base.html:89
+#, python-brace-format
+msgid "{value} semitones"
+msgstr "{value} seminada"
+
+# auto-translated
+#. Confirmation dialog when changing the key/pitch of a song. {label} is
+#. replaced with a label like "+3 semitones".
+#: templates/base.html:91
+#, python-brace-format
+msgid "Transpose this song: {label}?"
+msgstr "Ubah urutan lagu ini: {label}?"
+
+# auto-translated
+#. Title of the dialog confirming a change to the playing song's key, which
+#. restarts it.
+#: templates/base.html:93
+#, python-brace-format
+msgid "Transpose song"
+msgstr "Transpos lagu"
+
+#. Button label confirming a change to the playing song's key.
+#: templates/base.html:95
+msgid "Transpose"
+msgstr "Transpos"
+
+#. Toast confirming the key/pitch change was applied. {label} is replaced with
+#. a label like "+3 semitones".
+#: templates/base.html:97
+#, python-brace-format
+msgid "Key changed: {label}"
+msgstr "Nada diubah: {label}"
+
+# auto-translated
+#. Confirmation dialog when restarting the currently playing track.
+#: templates/base.html:99
+msgid "Are you sure you want to restart this track?"
+msgstr "Apakah Anda yakin ingin memulai ulang trek ini?"
+
+#. Title of the dialog confirming a restart of the playing track.
+#: templates/base.html:101
+msgid "Restart track"
+msgstr "Mulai ulang lagu"
+
+#. Button label confirming a restart of the playing track.
+#: templates/base.html:103 templates/queue.html:686
+msgid "Restart"
+msgstr "Putar ulang"
+
+#. Title of the dialog confirming a skip of the playing track.
+#: templates/base.html:105
+msgid "Skip track"
+msgstr "Lewati lagu"
+
+#. Body of the dialog confirming a skip of the playing track.
+#: templates/base.html:107
+msgid "Skip this track? If you didn't add this song, ask permission first."
+msgstr ""
+"Lewati lagu ini? Jika bukan Anda yang menambahkannya, minta izin dulu."
+
+#. Button label confirming a skip of the playing track.
+#. Button that drops the waiting song without playing it.
+#: templates/base.html:109 templates/home.html:892 templates/queue.html:694
+msgid "Skip"
+msgstr "Lewati"
+
+# auto-translated
+#. Informational tooltip explaining what a semitone is.
+#: templates/base.html:111
+msgid ""
+"A semitone is also known as a half-step. It is the smallest interval used in"
+" classical Western music, equal to a twelfth of an octave or half a tone."
+msgstr ""
+"Seminada juga dikenal sebagai setengah langkah. Ini adalah interval terkecil"
+" yang digunakan dalam musik klasik Barat, sama dengan seperdua belas oktaf "
+"atau setengah nada."
+
+# auto-translated
+#. Confirmation dialog when expanding the filesystem on Raspberry Pi, which
+#. triggers a reboot.
+#: templates/base.html:113
+msgid ""
+"Are you sure you want to expand the filesystem? This will reboot your "
+"raspberry pi."
+msgstr ""
+"Apakah Anda yakin ingin memperluas sistem file? Ini akan me-reboot raspberry"
+" pi Anda."
+
+#. Title of the dialog confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:115
+msgid "Expand filesystem"
+msgstr "Perluas sistem berkas"
+
+#. Button label confirming a filesystem expansion on Raspberry Pi.
+#: templates/base.html:117
+msgid "Expand"
+msgstr "Perluas"
+
+# auto-translated
+#. Generic error prefix shown before an error message.
+#: templates/base.html:119
+msgid "Error"
+msgstr "Kesalahan"
+
+#. Row-options menu item which marks a song as one of the singer's favourites.
+#: templates/base.html:121
+msgid "Add to favourites"
+msgstr "Tambahkan ke favorit"
+
+#. Row-options menu item which removes a song from the singer's favourites.
+#: templates/base.html:123
+msgid "Remove from favourites"
+msgstr "Hapus dari favorit"
+
+#. Toast confirming a song was added to favourites. {title} is the song name.
+#: templates/base.html:125
+#, python-brace-format
+msgid "Added to favourites: {title}"
+msgstr "Ditambahkan ke favorit: {title}"
+
+#. Toast confirming a song was removed from favourites. {title} is the song
+#. name.
+#: templates/base.html:127
+#, python-brace-format
+msgid "Removed from favourites: {title}"
+msgstr "Dihapus dari favorit: {title}"
+
+# auto-translated
+#. Label on the password field in the identity dialog.
+#. Placeholder in the password field.
+#. Label of the network password field.
+#: templates/base.html:129 templates/base.html:135 templates/wifi.html:89
+msgid "Password"
+msgstr "Kata sandi"
+
+#. Password field hint while a name is unprotected and a password is optional.
+#: templates/base.html:131
+msgid "Optional. Protect your name."
+msgstr "Opsional. Lindungi nama Anda."
+
+#. Password field hint when logging in to a protected name.
+#: templates/base.html:133
+msgid "This name is protected. Enter its password."
+msgstr "Nama ini dilindungi. Masukkan kata sandinya."
+
+#. Toast confirming a singer protected their name with a password.
+#: templates/base.html:137
+msgid "Your name is now password protected."
+msgstr "Nama Anda kini dilindungi kata sandi."
+
+#. Toast confirming a singer logged in to their protected name.
+#: templates/base.html:139
+#, python-brace-format
+msgid "Logged in as {name}"
+msgstr "Masuk sebagai {name}"
+
+# auto-translated
+#. Error shown in the dialog when a required password was left blank.
+#: templates/base.html:141
+msgid "Password required."
+msgstr "Kata sandi diperlukan."
+
+# auto-translated
+#. Label on the password field when a logged-in singer changes their existing
+#. password.
+#: templates/base.html:143
+msgid "Change password"
+msgstr "Ubah kata sandi"
+
+#. Password field hint when a logged-in singer may change their password;
+#. leaving it blank keeps the current one.
+#: templates/base.html:145
+msgid "Blank keeps your current one. Changing it signs out other devices."
+msgstr ""
+"Dikosongkan akan mempertahankan yang sekarang. Mengubahnya akan mengeluarkan"
+" perangkat lain."
+
+#. Toast confirming a singer changed their password.
+#: templates/base.html:147
+msgid "Password changed."
+msgstr "Kata sandi diubah."
+
+# auto-translated
+#. Accessible label for the banner naming the karaoke session in progress.
+#. {name} is replaced with the session's name.
+#: templates/base.html:463 templates/base.html:1008
+#, python-brace-format
+msgid "Current session: {name}"
+msgstr "Sesi saat ini: {name}"
+
+#. Notification shown after trying to add a song to the queue. The song name
+#. comes after this string.
+#. Navigation link for the home page.
+#: templates/base.html:893 templates/base.html:895
+msgid "Home"
+msgstr "Beranda"
+
+#. Tooltip for the icon that shows or hides the typed password.
+#: templates/base.html:1062 templates/wifi.html:93
+msgid "Show or hide the password"
+msgstr "Tampilkan atau sembunyikan kata sandi"
+
+# auto-translated
+#: templates/base.html:1079
+msgid "Required"
+msgstr "Wajib"
+
+# auto-translated
+#. Button cancelling the merge dialog.
+#: templates/base.html:1086 templates/base.html:1112 templates/edit.html:172
+#: templates/singers.html:574
+msgid "Cancel"
+msgstr "Membatalkan"
+
+# auto-translated
+#. Message about the wait for loading the songs
+#: templates/batch-song-renamer.html:134
+msgid ""
+"The loading process may take a few seconds, as the song titles are compared "
+"online. Loading time may vary based on your internet connection."
+msgstr ""
+"Proses pemuatan mungkin memakan beberapa detik, karena judul lagu "
+"dibandingkan secara daring. Waktu pemuatan bergantung pada koneksi internet "
+"Anda."
+
+# auto-translated
+#. Toggle button showing only the songs whose name differs from the
+#. suggestion.
+#: templates/batch-song-renamer.html:140
+msgid "To rename"
+msgstr "Untuk diganti nama"
+
+# auto-translated
+#. Toggle button showing every song with its suggested name.
+#. Option in the Songs view menu which lists every song.
+#: templates/batch-song-renamer.html:144 templates/files.html:500
+#: templates/partials/alpha_bar.html:2
+msgid "All songs"
+msgstr "Semua lagu"
+
+#. Message displaying that the songs are currently being loaded
+#: templates/batch-song-renamer.html:151
+msgid "Loading songs..."
+msgstr "Memuat daftar lagu..."
+
+# auto-translated
+#. Help text explaining that clicking a suggestion copies it to the filename
+#. input.
+#: templates/edit.html:49
+msgid "Click a suggestion to use it as the new filename."
+msgstr "Klik saran untuk menggunakannya sebagai nama file baru."
+
+#. Warning when no suggested tracks are found for a search.
+#: templates/edit.html:52
+msgid "No suggestion!"
+msgstr "Tidak ada saran!"
+
+# auto-translated
+#. Label showing the original filename on disk before editing.
+#: templates/edit.html:106
+msgid "Current filename"
+msgstr "Nama file saat ini"
+
+# auto-translated
+#. Label for the input where the user types the new filename.
+#: templates/edit.html:125
+msgid "New filename"
+msgstr "Nama file baru"
+
+# auto-translated
+#. Label on button which applies automatic formatting to tidy the filename.
+#: templates/edit.html:136
+msgid "Auto Format"
+msgstr "Format Otomatis"
+
+# auto-translated
+#. Label on button which swaps the artist and title around the dash separator.
+#: templates/edit.html:141
+msgid "Swap Artist/Title"
+msgstr "Tukar Artis/Judul"
+
+# auto-translated
+#. Label on button which searches for track name suggestions from iTunes.
+#: templates/edit.html:148
+msgid "Suggest from iTunes"
+msgstr "Sarankan dari iTunes"
+
+# auto-translated
+#. Label for iTunes search country dropdown
+#: templates/edit.html:153 templates/settings.html:989
+msgid "iTunes search country"
+msgstr "Negara pencarian iTunes"
+
+#. Label on button which deletes the current song.
+#: templates/edit.html:183
+msgid "Delete this song"
+msgstr "Hapus lagu ini"
+
+# auto-translated
+#. Button to open the batch song renamer page.
+#: templates/files.html:304 templates/files.html:305
+msgid "Bulk rename"
+msgstr "Ganti nama secara massal"
+
+# auto-translated
+#. Subtitle under the Songs heading, explaining that this page lists songs
+#. already downloaded.
+#: templates/files.html:313
+msgid "Available in the library"
+msgstr "Tersedia di perpustakaan"
+
+# auto-translated
+#. Breadcrumb link back to the top level of the folder view.
+#: templates/files.html:427
+msgid "All folders"
+msgstr "Semua folder"
+
+# auto-translated
+#. Placeholder in the box that filters the songs already on this machine.
+#: templates/files.html:453
+msgid "Search by title, artist..."
+msgstr "Cari berdasarkan judul, artis..."
+
+#. Button which empties the filter box and shows every song again.
+#. Link which clears the text from the search box.
+#: templates/files.html:461 templates/search.html:534
+msgid "Clear"
+msgstr "Hapus"
+
+#. Option in the Songs view menu which lists only the singer's starred songs.
+#: templates/files.html:502
+msgid "Your favourites"
+msgstr "Favorit Anda"
+
+# auto-translated
+#. Option in the Songs view menu which groups songs by their folder.
+#: templates/files.html:505
+msgid "Folders"
+msgstr "Folder"
+
+#. Button which sorts the songs by the date they were added.
+#: templates/files.html:524
+msgid "Date"
+msgstr "Tanggal"
+
+# auto-translated
+#. Title of the dialog confirming deletion of one play-log entry.
+#. Menu item which removes this entry from the play log.
+#: templates/history.html:41 templates/history.html:506
+msgid "Delete entry"
+msgstr "Hapus entri"
+
+# auto-translated
+#. Confirmation before deleting one entry from the play log.
+#: templates/history.html:43
+msgid "Delete this entry from the play log?"
+msgstr "Hapus entri ini dari log pemutaran?"
+
+# auto-translated
+#. Shown when the play log has no entries yet.
+#. Shown on the rankings page when no songs have been played yet.
+#: templates/history.html:45 templates/rankings.html:136
+msgid "Nothing has been played yet."
+msgstr "Belum ada yang dimainkan."
+
+# auto-translated
+#. Status of a song that was sung all the way through.
+#. Play log column header for when the song was played.
+#: templates/history.html:47 templates/history.html:459
+msgid "Played"
+msgstr "Dimainkan"
+
+# auto-translated
+#. Status of a song that was skipped before it finished.
+#: templates/history.html:49
+msgid "Skipped"
+msgstr "Dilewati"
+
+# auto-translated
+#. Status of the song that is playing right now, which has not finished yet.
+#: templates/history.html:51
+msgid "Playing"
+msgstr "Bermain"
+
+#. Status of the in-progress song while playback is paused or waiting to
+#. start.
+#: templates/history.html:53
+msgid "Paused"
+msgstr "Dijeda"
+
+#: templates/history.html:186 templates/partials/browse_results.html:58
+#: templates/partials/browse_results.html:59 templates/queue.html:172
+#: templates/queue.html:396 templates/rankings.html:119
+#: templates/rankings.html:120 templates/sessions.html:165
+msgid "Options"
+msgstr "Opsi"
+
+#. Label before the name of the singer the play log is filtered to.
+#. Play log column header for who sang the song.
+#. Ranking table column header for the person who sang.
+#: templates/history.html:406 templates/history.html:463
+#: templates/rankings.html:149
+msgid "Singer"
+msgstr "Penyanyi"
+
+#. Button which stops filtering the play log to one singer.
+#: templates/history.html:415
+msgid "Show all singers"
+msgstr "Tampilkan semua penyanyi"
+
+#. Button which stops filtering the play log to one song.
+#: templates/history.html:432
+msgid "Show all songs"
+msgstr "Tampilkan semua lagu"
+
+# auto-translated
+#. Checkbox which hides songs that were skipped before they finished.
+#: templates/history.html:441
+msgid "Hide skipped"
+msgstr "Sembunyikan dilewati"
+
+# auto-translated
+#. Play log column header for whether the song was played through, skipped, or
+#. is still playing.
+#: templates/history.html:471
+msgid "Status"
+msgstr "Status"
+
+#. Menu item which adds the song from this play log entry to the queue.
+#. Button which adds an already-downloaded song to the queue.
+#. Button which downloads a song and puts it straight in the queue.
+#. Row-options menu item which adds the song to the queue.
+#: templates/history.html:491 templates/partials/browse_results.html:27
+#: templates/partials/song_options_modal.html:16 templates/search.html:356
+#: templates/search.html:559 templates/search.html:640
+#: templates/search.html:650
+msgid "Add to queue"
+msgstr "Tambah ke antrian"
+
+# auto-translated
+#. Shown in place of "add to queue" when the song has since been removed from
+#. the library.
+#: templates/history.html:501
+msgid "This song is no longer in the library"
+msgstr "Lagu ini sudah tidak ada lagi di perpustakaan"
+
+#: templates/home.html:35
+#, python-format
+msgid "Welcome to %(name)s"
+msgstr "Selamat datang di %(name)s"
+
+#: templates/home.html:128
+msgid "Now playing"
+msgstr "Sedang diputar"
+
+# auto-translated
+#: templates/home.html:130 templates/splash.html:26
+msgid "Starting…"
+msgstr "Memulai…"
+
+#: templates/home.html:131
+msgid "The song is starting…"
+msgstr "Lagu akan dimulai…"
+
+#: templates/home.html:133
+msgid "Ready to Start"
+msgstr "Siap dimulai"
+
+#: templates/home.html:134
+msgid "Ready to start"
+msgstr "Siap dimulai"
+
+#: templates/home.html:136
+msgid "Nothing Playing"
+msgstr "Tidak ada yang diputar"
+
+#: templates/home.html:137
+msgid "Nothing is playing"
+msgstr "Tidak ada yang sedang diputar"
+
+# auto-translated
+#. Title text on the icon that reveals the key and microphone controls.
+#: templates/home.html:719
+msgid "Audio settings"
+msgstr "Pengaturan audio"
 
 #. Title of a control to change the key/pitch of the playing song.
-#: templates/home.html:231
-msgid "Change Key"
-msgstr "Ubah Nada (Key)"
+#: templates/home.html:735
+msgid "Change key"
+msgstr "Ubah nada"
 
 #. Label on the button to confirm the change in key/pitch of the playing song.
-#: templates/home.html:251
+#: templates/home.html:744
 msgid "Change"
 msgstr "Terapkan"
 
-#. Confirmation text whe the user selects quit.
-#: templates/info.html:67
-msgid "Are you sure you want to quit?"
-msgstr "Yakin ingin keluar dari aplikasi?"
+# auto-translated
+#: templates/home.html:753 templates/settings.html:806
+msgid "Microphones"
+msgstr "Mikrofon"
 
-#. Confirmation text whe the user starts to turn off the machine running
-#. Pikaraoke.
-#: templates/info.html:75
-msgid "Are you sure you want to shut down?"
-msgstr "Yakin ingin mematikan perangkat?"
+#. Button a guest taps to give their name and join in.
+#: templates/home.html:774
+msgid "Join in to sing"
+msgstr "Bergabung untuk bernyanyi"
 
-#. Confirmation text whe the user clears preferences.
-#: templates/info.html:83
-msgid "Are you sure you want to clear your preferences?"
-msgstr "Yakin ingin menghapus semua pengaturan Anda?"
+#. Button on the home screen that plays the current song's video on this
+#. device, synced to the TV.
+#: templates/home.html:806
+msgid "Watch the video"
+msgstr "Tonton video"
 
-#. Confirmation text whe the user starts to reboot the machine running
-#. Pikaraoke.
-#: templates/info.html:91
-msgid "Are you sure you want to reboot?"
-msgstr "Yakin ingin merestart perangkat?"
+#. Note on the home screen when the playing song can only be watched on the
+#. main TV screen, not mirrored to this device.
+#: templates/home.html:811
+msgid "This song can only be watched on the main screen."
+msgstr "Lagu ini hanya dapat ditonton di layar utama."
 
-#. Confirmation text whe the user asks to update the Youtube-dl tool.
-#: templates/info.html:101
-msgid ""
-"Are you sure you want to update Youtube-dl right now? Current and pending"
-" downloads may fail."
-msgstr ""
-"Yakin ingin memperbarui yt-dlp sekarang? Download yang sedang berjalan "
-"atau menunggu bisa gagal."
+#. Note on the home screen when too many phones are already watching the
+#. video,
+#. so this one must use the main screen.
+#: templates/home.html:816
+msgid "Too many phones are watching - use the main screen."
+msgstr "Terlalu banyak ponsel yang menonton; gunakan layar utama."
 
-#. Title of the information page.
-#: templates/info.html:158
-msgid "Information"
-msgstr "Informasi"
+#. Button that expands the watch-along video to fullscreen on this device.
+#: templates/home.html:825
+msgid "Fullscreen"
+msgstr "Layar penuh"
 
-#. Label which appears before a url which links to the current page.
-#: templates/info.html:170
+#. Button that puts the watch-along video away again.
+#: templates/home.html:830
+msgid "Hide"
+msgstr "Sembunyikan"
+
+#. Title attribute on the button to restart the current song.
+#: templates/home.html:847
+msgid "Restart song"
+msgstr "Mulai ulang lagu"
+
+#. Title attribute on the button to play or pause the current song.
+#: templates/home.html:849
+msgid "Play/Pause"
+msgstr "Putar/Jeda"
+
+#. Title attribute on the button to skip to the next song.
+#: templates/home.html:852
+msgid "Stop current song"
+msgstr "Hentikan lagu saat ini"
+
+# auto-translated
+#. Button that starts the song waiting to play.
+#: templates/home.html:887
+msgid "Start"
+msgstr "Mulai"
+
+#. Idle-screen link to browse the library; the song count invites a choice.
+#: templates/home.html:911
 #, python-format
-msgid "URL of %(site_title)s:"
-msgstr "Alamat URL %(site_title)s:"
+msgid "Choose from %(count)s songs"
+msgstr "Pilih dari %(count)s lagu"
 
-#. Label before a QR code which brings a frind (pal) to the main page if
-#. scanned, so they can also add songs. QR code follows this text.
-#: templates/info.html:176
-msgid "Handy URL QR code to share with a pal:"
-msgstr "Kode QR alamat yang mudah dibagikan ke teman:"
+# auto-translated
+#. Idle-screen link to the page used to get new songs into the library.
+#: templates/home.html:916
+msgid "Add a song"
+msgstr "Tambahkan lagu"
 
-#. Title of the system data section.
-#: templates/info.html:185
-msgid "System Data"
-msgstr "Data Sistem"
+#. Title for the section displaying the next song to be played.
+#: templates/home.html:924
+msgid "Next song"
+msgstr "Lagu berikutnya"
+
+#. Shown on the copy button for a moment after the system info is copied.
+#: templates/info.html:23
+msgid "Copied"
+msgstr "Disalin"
+
+#. Short label before the hotspot's network name (SSID).
+#: templates/info.html:59 templates/splash.html:78
+msgid "SSID"
+msgstr "SSID"
+
+# auto-translated
+#. Short label before the hotspot's password.
+#: templates/info.html:61 templates/splash.html:80
+msgid "Pass"
+msgstr "Sandi"
+
+#. Explains the QR code and web address beside it, which let another person
+#. open Pikaraoke on their own phone.
+#: templates/info.html:66
+msgid "Scan the code or open this address to join in."
+msgstr "Pindai kode atau buka alamat ini untuk bergabung."
+
+#. Header of the About section, which names the software and links to it.
+#: templates/info.html:77
+msgid "About"
+msgstr "Tentang"
+
+#. Version line on the About card. {version} is the release number, e.g.
+#. 1.23.0.
+#: templates/info.html:82
+#, python-brace-format
+msgid "PiKaraoke version {version}"
+msgstr "PiKaraoke versi {version}"
+
+#. Link to the PiKaraoke project on GitHub, where anyone can find and install
+#. it.
+#: templates/info.html:84
+msgid "Find PiKaraoke on GitHub"
+msgstr "Temukan PiKaraoke di GitHub"
 
 #. Header of the information section about the computer running Pikaraoke.
-#: templates/info.html:190
+#: templates/info.html:93
 msgid "System Info"
 msgstr "Informasi Sistem"
 
+#. The room this server opens its karaoke sessions in, when several servers
+#. share one database.
+#. Subtitle under the Sessions title naming the room whose nights the page
+#. shows, when several servers share one database.
+#: templates/info.html:103 templates/sessions.html:601
+msgid "Room:"
+msgstr "Ruang:"
+
 #. The hardware platform
-#: templates/info.html:196
+#: templates/info.html:106
 msgid "Platform:"
 msgstr "Platform:"
 
 #. The os version
-#: templates/info.html:198
+#: templates/info.html:108
 msgid "OS Version:"
 msgstr "Versi OS:"
 
-#. The version of the program "Youtube-dl".
-#: templates/info.html:200
-msgid "Youtube-dl (yt-dlp) version:"
+#. The version of the program "yt-dlp".
+#: templates/info.html:110
+msgid "yt-dlp version:"
 msgstr "Versi yt-dlp:"
 
+#. The JavaScript runtime yt-dlp uses. Value is a program name, or the
+#. missing-runtime note.
+#: templates/info.html:112
+msgid "JavaScript runtime:"
+msgstr "Runtime JavaScript:"
+
+#: templates/info.html:112
+msgid ""
+"none installed, some downloads will fail. Install Deno, Node.js, Bun or "
+"QuickJS"
+msgstr ""
+"tidak ada yang terpasang; sebagian unduhan akan gagal. Pasang Deno, Node.js,"
+" Bun, atau QuickJS"
+
 #. The version of the program "ffmpeg".
-#: templates/info.html:202
+#: templates/info.html:114
 msgid "FFmpeg version:"
 msgstr "Versi FFmpeg:"
 
 #. The version of Pikaraoke running right now.
-#: templates/info.html:204
+#: templates/info.html:116
 msgid "Pikaraoke version:"
 msgstr "Versi Pikaraoke:"
 
+#: templates/info.html:119
+msgid "New version available"
+msgstr "Versi baru tersedia"
+
+#. Button that copies the system info above it, for pasting into a bug report.
+#: templates/info.html:124
+msgid "Copy"
+msgstr "Salin"
+
 #. Header of the information section about the System stats.
-#: templates/info.html:210
+#: templates/info.html:128
 msgid "System stats"
 msgstr "Statistik Sistem"
 
 #. The CPU usage of the computer running Pikaraoke.
-#: templates/info.html:216
+#: templates/info.html:131
 msgid "CPU:"
 msgstr "CPU:"
 
-#: templates/info.html:216 templates/info.html:218 templates/info.html:220
-#, fuzzy
+# auto-translated
+#: templates/info.html:131 templates/info.html:133 templates/info.html:135
 msgid "Loading..."
-msgstr "Memuat daftar lagu..."
+msgstr "Memuat..."
 
 #. The disk usage of the computer running Pikaraoke. Used by downloaded songs.
-#: templates/info.html:218
+#: templates/info.html:133
 msgid "Disk Usage:"
 msgstr "Penggunaan Disk:"
 
 #. The memory (RAM) usage of the computer running Pikaraoke.
-#: templates/info.html:220
+#: templates/info.html:135
 msgid "Memory:"
 msgstr "Memori:"
 
-#. Title of the user preferences section.
-#: templates/info.html:227
-msgid "User Preferences"
-msgstr "Pengaturan Pengguna"
-
-#. Title text for the splash screen settings section of preferences
-#: templates/info.html:233
-msgid "Splash screen settings"
-msgstr "Pengaturan Layar Pembuka"
-
-#. Checkbox label which enable/disables background video on the Splash Screen
-#: templates/info.html:241
-msgid "Disable background video"
-msgstr "Nonaktifkan video latar belakang"
-
-#. Checkbox label which enable/disables background music on the Splash Screen
-#: templates/info.html:247
-msgid "Disable background music"
-msgstr "Nonaktifkan musik latar belakang"
-
-#. Checkbox label which enable/disables the Score Screen
-#: templates/info.html:253
-msgid "Disable the score screen after each song"
-msgstr "Nonaktifkan layar skor setelah setiap lagu"
-
-#. Checkbox label which enable/disables notifications on the splash screen
-#: templates/info.html:259
-msgid "Hide notifications"
-msgstr "Sembunyikan notifikasi"
-
-#. Checkbox label which enable/disables the digital clock on the splash screen
-#: templates/info.html:265
-msgid "Show splash clock"
+#. Shown in the Favourites view of the song list when the singer has starred
+#. nothing.
+#: templates/partials/browse_results.html:10
+msgid "No favourites yet. Tap the star on a song to add it."
 msgstr ""
+"Belum ada favorit. Ketuk bintang pada sebuah lagu untuk menambahkannya."
 
-#. Checkbox label which enable/disables the URL display
-#: templates/info.html:270
-msgid "Hide the URL and QR code"
-msgstr "Sembunyikan URL dan kode QR"
+#: templates/partials/browse_results.html:42
+#: templates/partials/browse_results.html:43
+msgid "Favourite"
+msgstr "Favorit"
 
-#. Checkbox label which enable/disables showing overlay data on the splash
-#. screen
-#: templates/info.html:276
-msgid "Hide all overlays, including now playing, up next, and QR code"
-msgstr "Sembunyikan semua overlay (sedang diputar, berikutnya, dan QR code)"
+# auto-translated
+#. Tooltip on the button showing the previous page of a table.
+#: templates/partials/pager.html:32 templates/partials/pager.html:63
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
 
-#. Numberbox label for setting the default video volume
-#: templates/info.html:282
-msgid "Default volume of the videos (min 0, max 100)"
-msgstr "Volume default video (min 0, maks 100)"
+# auto-translated
+#. Tooltip on the button showing the next page of a table.
+#: templates/partials/pager.html:34 templates/partials/pager.html:67
+msgid "Next page"
+msgstr "Halaman berikutnya"
 
-#. Numberbox label for setting the background music volume
-#: templates/info.html:288
-msgid "Volume of the background music (min 0, max 100)"
-msgstr "Volume musik latar belakang (min 0, maks 100)"
+# auto-translated
+#. Pagination summary. {start}, {end} and {total} are replaced with numbers,
+#. reading for example "1-100 of 2000".
+#: templates/partials/pager.html:39 templates/partials/pager.html:82
+#, python-brace-format
+msgid "{start}-{end} of {total}"
+msgstr "{start}-{end} dari {total}"
 
-#. Numberbox label for setting the inactive delay before showing the
-#. screensaver
-#: templates/info.html:295
-msgid ""
-"The amount of idle time in seconds before the screen saver activates. Set"
-" to 0 to disable it."
-msgstr ""
-"Lama waktu tidak aktif (dalam detik) sebelum screensaver aktif. Isi 0 "
-"untuk menonaktifkan."
+# auto-translated
+#. Label before the dropdown choosing how many rows to list per page.
+#: templates/partials/pager.html:44
+msgid "Per page"
+msgstr "Per halaman"
 
-#. Numberbox label for setting the delay before playing the next song
-#: templates/info.html:302
-msgid "The delay in seconds before starting the next song"
-msgstr "Jeda (detik) sebelum memutar lagu berikutnya"
+# auto-translated
+#. Dropdown option covering every karaoke session ever recorded.
+#: templates/partials/session_filter.html:18
+msgid "All sessions"
+msgstr "Semua sesi"
 
-#. Title text for the Score Phrases section of preferences
-#: templates/info.html:313
-msgid "Score phrases"
-msgstr "Frasa Penilaian"
+# auto-translated
+#. Label for the KJ-mode field naming who is about to sing the songs being
+#. queued.
+#: templates/partials/singer_field.html:14
+msgid "Queue for singer"
+msgstr "Antrian untuk penyanyi"
 
-#. Help text explaining how to add phrases
-#: templates/info.html:320
-msgid "Add one phrase per line in each box and hit save."
-msgstr "Tambahkan satu frasa per baris di setiap kotak, lalu tekan simpan."
+# auto-translated
+#. Placeholder in the KJ-mode singer field.
+#: templates/partials/singer_field.html:21
+msgid "Name of the singer"
+msgstr "Nama penyanyinya"
 
-#. Title for LOW Score Phrases
-#: templates/info.html:322
-msgid "LOW Score Phrases (score < 30)"
-msgstr "Frasa Skor RENDAH (skor < 30)"
+# auto-translated
+#. Button shown in place of the KJ singer field when no session is running.
+#. Links to the sessions page.
+#: templates/partials/singer_field.html:35
+msgid "Start a session to queue for singers"
+msgstr "Mulailah sesi untuk mengantri penyanyi"
 
-#. Placeholder for the low score phrases textarea
-#: templates/info.html:324
-msgid "Could be better..."
-msgstr "Bisa lebih baik lagi..."
+# auto-translated
+#. Download phase shown while yt-dlp resolves the video, before any bytes
+#. arrive.
+#. Download phase shown while a failed download waits to start again. The
+#. attempt tag says it is a retry.
+#: templates/queue.html:188 templates/queue.html:190
+msgid "Preparing"
+msgstr "Mempersiapkan"
 
-#. Title for MID Score Phrases
-#: templates/info.html:327
-msgid "MID Score Phrases (30 > score < 60)"
-msgstr "Frasa Skor SEDANG (30 < skor < 60)"
+# auto-translated
+#. Download phase shown while the video stream is transferring.
+#: templates/queue.html:192
+msgid "Downloading video"
+msgstr "Mengunduh video"
 
-#. Placeholder for the MID score phrases textarea
-#: templates/info.html:329
-msgid "That was ok..."
-msgstr "Lumayan lah..."
+# auto-translated
+#. Download phase shown while the separate audio stream is transferring.
+#: templates/queue.html:194
+msgid "Downloading audio"
+msgstr "Mengunduh audio"
 
-#. Title for HIGH Score Phrases
-#: templates/info.html:332
-msgid "HIGH Score Phrases (60 < score)"
-msgstr "Frasa Skor TINGGI (skor > 60)"
+# auto-translated
+#. Download phase shown while ffmpeg combines the downloaded video and audio.
+#: templates/queue.html:196
+msgid "Merging"
+msgstr "Penggabungan"
 
-#. Placeholder for the HIGH score phrases textarea
-#: templates/info.html:334
-msgid "Wonderfull..."
-msgstr "Luar biasa!"
+# auto-translated
+#. Download phase shown once the download has finished.
+#: templates/queue.html:198
+msgid "Complete"
+msgstr "Selesai"
 
-#. Title text for the language settings section of preferences
-#: templates/info.html:342
-msgid "Language settings"
-msgstr "Pengaturan Bahasa"
+# auto-translated
+#. Tag on the active download showing which attempt is running, e.g. "Retrying
+#. 2/5".
+#: templates/queue.html:201 templates/queue.html:284
+msgid "Retrying"
+msgstr "Mencoba lagi"
 
-#. Label for language selection dropdown
-#: templates/info.html:355
-msgid "Preferred language (requires restart)"
-msgstr "Bahasa pilihan (perlu restart aplikasi)"
+# auto-translated
+#: templates/queue.html:228
+msgid "ETA"
+msgstr "ETA"
 
-#. Title text for the server settings section of preferences
-#: templates/info.html:364
-msgid "Server settings"
-msgstr "Pengaturan Server"
-
-#. Checkbox label which enable/disables audio volume normalization
-#: templates/info.html:371
-msgid "Normalize audio volume"
-msgstr "Normalisasi volume audio"
-
-#. Checkbox label which enable/disables high quality video downloads
-#: templates/info.html:377
-msgid "Download high quality videos"
-msgstr "Unduh video berkualitas tinggi"
-
-#. Checkbox label which enable/disables full transcode before playback
-#: templates/info.html:383
-msgid ""
-"Transcode video completely before playing (better browser compatibility, "
-"slower starts). Buffer size will be ignored.*"
-msgstr ""
-"Lakukan transcode video sepenuhnya sebelum diputar (kompatibilitas "
-"browser lebih baik, tapi mulai lebih lambat). Ukuran buffer akan "
-"diabaikan.*"
-
-#. Checkbox label which enable/disables CDG pixel scaling
-#: templates/info.html:389
-msgid ""
-"Enable CDG pixel scaling (crisper visuals for CDG files, may increase CPU"
-" usage)"
-msgstr ""
-"Aktifkan penskalaan piksel CDG (gambar lebih tajam untuk file CDG, bisa "
-"meningkatkan penggunaan CPU)"
-
-#. Numberbox label for audio video synchronization
-#: templates/info.html:396
-msgid ""
-"Fix the audio and video synchronization in seconds (negative = advances "
-"audio | positive = delays audio)"
-msgstr ""
-"Atur sinkronisasi audio dan video (dalam detik). Nilai negatif = percepat"
-" audio | positif = tunda audio"
-
-#. Numberbox label for limitting the number of songs for each player
-#: templates/info.html:403
-msgid "Limit of songs an individual user can add to the queue (0 = unlimited)"
-msgstr ""
-"Batas lagu yang boleh ditambahkan satu pengguna ke antrian (0 = tanpa "
-"batas)"
-
-#. Checkbox label which enable/disables fair queue (round-robin) mode
-#: templates/info.html:409
-msgid "Enable fair queue (round-robin mode ensures users take turns)"
-msgstr "Aktifkan antrian yang adil (mode round-robin memastikan giliran pengguna)"
-
-#. Numberbox label for setting the buffer size in kilobytes
-#: templates/info.html:416
-msgid ""
-"Buffer size in kilobytes. Transcode this amount of the video before "
-"sending it to the splash screen. "
-msgstr ""
-"Ukuran buffer (kilobyte). Sebelum dikirim ke layar pembuka, video akan "
-"ditranscode sebanyak ukuran ini."
-
-#. Text for the link where the user can clear all user preferences
-#: templates/info.html:429
-msgid "Clear preferences"
-msgstr "Hapus pengaturan"
-
-#. Title of the updates section.
-#: templates/info.html:437
-msgid "Updates"
-msgstr "Pembaruan"
-
-#. Label for the Refresh the song list on the updates section
-#: templates/info.html:442
-msgid "Refresh the song list"
-msgstr "Segarkan daftar lagu"
-
-#. Help text explaining the Rescan song directory link.
-#: templates/info.html:447
-msgid ""
-"You should only need to do this if you manually copied files to the "
-"download directory while pikaraoke was running."
-msgstr ""
-"Hanya perlu dilakukan jika Anda menyalin file secara manual ke folder "
-"download saat Pikaraoke sedang berjalan."
-
-#. Text on the link which forces Pikaraoke to rescan and pick up any new songs.
-#: templates/info.html:452
-msgid "Rescan song directory"
-msgstr "Pindai ulang folder lagu"
-
-#. Label for the YT-DLP update on the updates section
-#: templates/info.html:461
-msgid "YT-DLP update"
-msgstr "Perbarui yt-dlp"
-
-#. Text explaining why you might want to update youtube-dl.
-#: templates/info.html:466
-#, fuzzy, python-format
-msgid ""
-"\n"
-"\t\t\t\t\t\tIf downloads or searches stopped working, updating youtube-dl"
-" will probably fix it.<br/>\n"
-"\t\t\t\t\t\tThe current installed version is: \"%(youtubedl_version)s\".\n"
-"\t\t\t\t\t"
-msgstr ""
-"Jika download atau pencarian tidak berfungsi, memperbarui yt-dlp biasanya"
-" akan memperbaikinya.<br/>\n"
-"Versi yang terpasang saat ini: \"%(youtubedl_version)s\""
-
-#. Text for the link which will try and update youtube-dl on the machine
-#. running Pikaraoke.
-#: templates/info.html:472
-msgid "Update youtube-dl"
-msgstr "Perbarui yt-dlp"
-
-#. Help text which explains why updating youtube-dl can fail. The log is a file
-#. on the machine running Pikaraoke.
-#: templates/info.html:476
-#, fuzzy
-msgid ""
-"* This update link above may fail if you don't have proper file "
-"permissions.\n"
-"\t\t\t\t\t\t\tCheck the pikaraoke log for errors."
-msgstr ""
-"* Link pembaruan di atas bisa gagal jika izin file tidak cukup. Periksa "
-"log Pikaraoke untuk melihat kesalahan."
-
-#. Title of the section on shutting down / turning off the machine running
-#. Pikaraoke.
-#: templates/info.html:488
-msgid "Shutdown"
-msgstr "Matikan"
-
-#. Explainitory text which explains why to use the shutdown link.
-#: templates/info.html:495
-msgid ""
-"Don't just pull the plug! Always shut down your server properly to avoid "
-"data corruption."
-msgstr ""
-"Jangan langsung mencabut kabel! Matikan server dengan benar agar data "
-"tidak rusak."
-
-#. Text for button which turns off Pikaraoke for everyone using it at your
-#. house.
-#: templates/info.html:502
-msgid "Quit Pikaraoke"
-msgstr "Keluar dari Pikaraoke"
-
-#. Text for button which reboots the machine running Pikaraoke.
-#: templates/info.html:505
-msgid "Reboot System"
-msgstr "Restart Sistem"
-
-#. Text for button which turn soff the machine running Pikaraoke.
-#: templates/info.html:508
-msgid "Shutdown System"
-msgstr "Matikan Sistem"
-
-#. Title of the updates section.
-#: templates/info.html:519
-msgid "Other"
-msgstr "Lainnya"
-
-#. Title for section containing a few other options on the Info page.
-#. Text for button
-#: templates/info.html:524 templates/info.html:536
-msgid "Expand Raspberry Pi filesystem"
-msgstr "Perluas partisi Raspberry Pi"
-
-#. Explainitory text which explains why you might want to expand the
-#. filesystem.
-#: templates/info.html:529
-#, fuzzy
-msgid ""
-"If you just installed the pre-built pikaraoke pi image and your SD card "
-"is larger than 4GB,\n"
-"\t\t\t\t\t\t\tyou may want to expand the filesystem to utilize the "
-"remaining space. You only need to do this once.\n"
-"\t\t\t\t\t\t\tThis will reboot the system."
-msgstr ""
-"Jika Anda baru saja memasang image Pikaraoke bawaan dan kartu SD lebih "
-"besar dari 4GB, Anda mungkin ingin memperluas partisi agar bisa "
-"memanfaatkan sisa ruang. Cukup dilakukan sekali saja. Sistem akan restart"
-" setelah ini."
-
-#. Title of the admin section.
-#: templates/info.html:545 templates/info.html:570
-msgid "Admin"
-msgstr "Admin"
-
-#. Title for section logout on the Info page.
-#: templates/info.html:552
-msgid "Logout"
-msgstr "Keluar"
-
-#. Message for the log out user from admin mode button.
-#: templates/info.html:558
-msgid "Click here to logout from admin mode."
-msgstr "Klik di sini untuk keluar dari mode admin."
-
-#. Link which will log out the user from admin mode.
-#: templates/info.html:560
-msgid "Log out"
-msgstr "Keluar"
-
-#. Title for section login on the Info page.
-#. Title for the log in page for admins.
-#. Text on submit button for the admin login form.
-#: templates/info.html:576 templates/login.html:8 templates/login.html:20
-msgid "Login"
-msgstr "Masuk"
-
-#. Message for the log in user to admin mode button.
-#: templates/info.html:582
-msgid "Click here to login as admin."
-msgstr "Klik di sini untuk masuk sebagai admin."
-
-#. Link which will let the user log into admin mode.
-#: templates/info.html:584
-msgid "Log in"
-msgstr "Masuk"
-
-#. Title fo the form to enter the administrator password.
-#: templates/login.html:11
-msgid "Enter the administrator password"
-msgstr "Masukkan kata sandi administrator"
-
-#: templates/queue.html:164 templates/queue.html:313
-msgid "Options"
-msgstr "Opsi"
-
-#: templates/queue.html:213
+#: templates/queue.html:280
 msgid "Pending downloads"
 msgstr "Download tertunda"
 
-#: templates/queue.html:218
+#: templates/queue.html:285
 msgid "Queued"
 msgstr "Dalam antrian"
 
-#: templates/queue.html:226
+#: templates/queue.html:297
 msgid "Download Errors"
 msgstr "Kesalahan Download"
 
-#: templates/queue.html:235
+#: templates/queue.html:309
 msgid "Failed"
 msgstr "Gagal"
 
-#: templates/queue.html:236
+# auto-translated
+#: templates/queue.html:310
+msgid "Retry"
+msgstr "Mencoba kembali"
+
+#: templates/queue.html:311
 msgid "Dismiss"
 msgstr "Tutup"
 
-#: templates/queue.html:298
+#: templates/queue.html:381
 msgid "Drag to reorder"
 msgstr "Seret untuk mengatur ulang urutan"
 
-#: templates/queue.html:338
+#: templates/queue.html:429
 msgid "The queue is empty"
 msgstr "Antrian kosong"
 
-#: templates/queue.html:432
+#: templates/queue.html:531
 msgid "Play"
 msgstr "Putar"
 
-#: templates/queue.html:434 templates/queue.html:559
+#: templates/queue.html:533 templates/queue.html:690
 msgid "Pause"
 msgstr "Jeda"
 
-#: templates/queue.html:505
+#. Checkbox label for playing the next queued song automatically
+#: templates/queue.html:614 templates/settings.html:860
+msgid "Autoplay"
+msgstr "Putar otomatis"
+
+#: templates/queue.html:628
 msgid ""
 "Add <input id=\"randomNumberInput\" class=\"input mx-2 p-2\" "
 "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\" "
@@ -1164,312 +1848,1729 @@ msgstr ""
 "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\" "
 "style=\"width: 42px\" /> lagu acak"
 
-#: templates/queue.html:509
+#: templates/queue.html:632
 msgid "Clear all"
 msgstr "Hapus semua"
 
-#: templates/queue.html:523
+#: templates/queue.html:646
+msgid "Play now"
+msgstr "Putar sekarang"
+
+#: templates/queue.html:650
 msgid "Play Next"
 msgstr "Putar Selanjutnya"
 
-#: templates/queue.html:523
+#: templates/queue.html:650
 msgid "Move to Top"
 msgstr "Pindah ke atas"
 
-#: templates/queue.html:527
+#: templates/queue.html:654
 msgid "Move Up"
 msgstr "Naik satu"
 
-#: templates/queue.html:531
+#: templates/queue.html:658
 msgid "Move Down"
 msgstr "Turun satu"
 
-#: templates/queue.html:535
+#: templates/queue.html:662
 msgid "Move to Bottom"
 msgstr "Pindah ke bawah"
 
-#: templates/queue.html:539
+# auto-translated
+#. Menu item which changes the name of a session that already has one.
+#. Button which changes the name of the session that is currently running.
+#. Row-options menu item, admin only, which opens the rename page.
+#: templates/partials/song_options_modal.html:26 templates/queue.html:666
+#: templates/sessions.html:43 templates/sessions.html:634
+msgid "Rename"
+msgstr "Ganti nama"
+
+#: templates/queue.html:670
 msgid "Remove from Queue"
 msgstr "Hapus dari antrian"
 
-#: templates/queue.html:555
-msgid "Restart"
-msgstr "Putar ulang"
-
-#: templates/queue.html:563
-msgid "Skip"
-msgstr "Lewati"
-
-#: templates/queue.html:571
+#: templates/queue.html:702
 msgid "Download queue"
 msgstr "Antrian download"
 
-#: templates/search.html:242
-msgid "Available songs in local library"
-msgstr "Lagu yang tersedia di pustaka lokal"
+# auto-translated
+#. Label before the dropdown choosing how many ranked rows to show.
+#: templates/rankings.html:29
+msgid "Show"
+msgstr "Menunjukkan"
 
-#. Title for the search page.
-#: templates/search.html:574
-msgid "Search / Add New"
-msgstr "Cari / Tambah Baru"
+# auto-translated
+#. Ranking table column header for a row's position in the chart.
+#: templates/rankings.html:45
+msgid "Rank"
+msgstr "Pangkat"
 
-#: templates/search.html:584
-msgid "Available Songs"
-msgstr "Lagu Tersedia"
+# auto-translated
+#. Ranking table column header for how many times something was played.
+#. Session list column header for how many songs were played.
+#. Singer list column header for how many songs the singer has sung.
+#: templates/rankings.html:48 templates/sessions.html:672
+#: templates/singers.html:543
+msgid "Plays"
+msgstr "Dimainkan"
 
-#. Submit button on the search form when selecting a locally downloaded song.
-#. The button adds it to                                         the queue.
-#: templates/search.html:592
-msgid "Add to queue"
-msgstr "Tambah ke antrian"
+# auto-translated
+#. Heading for the list of songs that have been sung the most times.
+#: templates/rankings.html:86
+msgid "Top songs"
+msgstr "Lagu teratas"
 
-#. Link which clears the text from the search box.
-#: templates/search.html:598
-msgid "Clear"
-msgstr "Hapus"
+# auto-translated
+#. Heading for the list of people who have sung the most songs.
+#: templates/rankings.html:140
+msgid "Top singers"
+msgstr "Penyanyi teratas"
 
-#. Checkbox label which enables more options when searching.
-#: templates/search.html:602
-msgid "Advanced"
-msgstr "Lanjutan"
+# auto-translated
+#. Shown on the rankings page when nobody has sung anything yet.
+#: templates/rankings.html:167
+msgid "Nobody has sung yet."
+msgstr "Belum ada yang bernyanyi."
 
-#. Help text below the search bar.
-#: templates/search.html:617
-#, fuzzy
-msgid ""
-"- Type a song (title/artist) to search\n"
-"\t\t\t\t\t\t\t\tthe available songs and click 'Add to queue' to add it to"
-" the queue."
-msgstr ""
-"- Ketik judul lagu atau nama artis untuk mencari lagu yang sudah ada, "
-"lalu klik 'Tambah ke antrian'."
+# auto-translated
+#. Status shown on a search result that has been requested but has not arrived
+#. yet.
+#: templates/search.html:336
+msgid "Adding..."
+msgstr "Menambahkan..."
 
-#. Additonal help text below the search bar.
-#: templates/search.html:621
-#, fuzzy
-msgid ""
-"- If the song doesn't appear in\n"
-"\t\t\t\t\t\t\t\tthe \"Available Songs\" dropdown, click 'Search' to find "
-"it on Youtube"
-msgstr ""
-"- Jika lagu tidak muncul di daftar \"Lagu Tersedia\", klik 'Cari' untuk "
-"mencarinya di YouTube"
+# auto-translated
+#. Badge on a YouTube search result marking a song that is already downloaded.
+#: templates/search.html:362 templates/search.html:619
+msgid "In library"
+msgstr "Di perpustakaan"
+
+# auto-translated
+#. Subtitle under the Add New heading, explaining that this page gets songs
+#. the
+#. machine does not have.
+#: templates/search.html:499
+msgid "Add new songs from YouTube"
+msgstr "Tambahkan lagu baru dari YouTube"
+
+# auto-translated
+#. Placeholder in the box used to search YouTube for a song to download.
+#: templates/search.html:513
+msgid "Search YouTube by title, artist..."
+msgstr "Cari YouTube berdasarkan judul, artis..."
+
+#. Submit button on the search form for searching YouTube.
+#: templates/search.html:519
+msgid "Search"
+msgstr "Cari"
 
 #. Checkbox label which enables matching songs which are not karaoke versions
-#. (i.e. the songs still                                         have a singer
-#. and are not just instrumentals.)
-#: templates/search.html:637
+#. (i.e. the songs still                                 have a singer and are
+#. not just instrumentals.)
+#: templates/search.html:530
 msgid "Include non-karaoke matches"
 msgstr "Sertakan hasil yang bukan versi karaoke"
 
+#. Link which reveals the direct-URL download form.
+#: templates/search.html:536
+msgid "Advanced"
+msgstr "Lanjutan"
+
+# auto-translated
 #. Label for an input which takes a YouTube url directly instead of searching
 #. titles.
-#: templates/search.html:643
-msgid "Direct download YouTube url:"
-msgstr "URL YouTube langsung untuk diunduh:"
+#: templates/search.html:544
+msgid "Paste a YouTube url:"
+msgstr "Tempelkan url YouTube:"
 
-#. Checkbox label which marks the song to be added to the queue after it
-#. finishes downloading.
-#: templates/search.html:657 templates/search.html:700
-msgid "Add to queue once downloaded"
-msgstr "Tambahkan ke antrian setelah selesai diunduh"
+# auto-translated
+#. Button which downloads a song into the library without queuing it.
+#: templates/search.html:564 templates/search.html:655
+msgid "Save for later"
+msgstr "Simpan untuk nanti"
 
-#. Button label for the direct download form's submit button.
-#: templates/search.html:662
-msgid "Download"
-msgstr "Unduh"
+#. Label for the admin-only link to upload karaoke files from this device.
+#: templates/search.html:573
+msgid "Upload from this device:"
+msgstr "Unggah dari perangkat ini:"
 
+#. Link to the page for uploading karaoke files from this device.
+#: templates/search.html:578
+msgid "Upload files"
+msgstr "Unggah berkas"
+
+# auto-translated
 #. Html text which displays what was searched for, in quotes while the page is
 #. loading.
-#: templates/search.html:684
-#, fuzzy, python-format
+#: templates/search.html:596
+#, python-format
 msgid ""
 "Searching YouTube for\n"
 "\t\t<small><i>'%(search_term)s'</i></small>"
-msgstr "Mencari di YouTube: <small><i>'%(search_term)s'</i></small>"
+msgstr ""
+"Mencari YouTube untuk\n"
+"\t\t<small><i>'%(search_term)s'</i></small>"
 
+# auto-translated
 #. Html text which displays what was searched for, in quotes.
-#: templates/search.html:691
-#, fuzzy, python-format
+#: templates/search.html:603
+#, python-format
 msgid ""
 "Search results for\n"
 "\t\t\t<small><i>'%(search_string)s'</i></small>"
-msgstr "Hasil pencarian untuk <small><i>'%(search_string)s'</i></small>"
+msgstr ""
+"Hasil pencarian untuk\n"
+"\t\t\t<small><i>'%(search_string)s'</i></small>"
 
-#: templates/splash.html:23
+# auto-translated
+#: templates/search.html:669
+msgid ""
+"Preview unavailable for this video. Use the YouTube link on the result to "
+"watch it."
+msgstr ""
+"Pratinjau tidak tersedia untuk video ini. Gunakan tautan YouTube pada "
+"hasilnya untuk menontonnya."
+
+# auto-translated
+#. Shown on the sessions page when no session is currently running.
+#: templates/sessions.html:35
+msgid "No active session"
+msgstr "Tidak ada sesi aktif"
+
+# auto-translated
+#. Label for a session the host never named. {number} is replaced with a
+#. number.
+#: templates/partials/session_filter.html:22 templates/sessions.html:37
+#, python-brace-format
+msgid "Session {number}"
+msgstr "Sesi {number}"
+
+# auto-translated
+#. Prompt asking the host to name a session.
+#: templates/sessions.html:39
+msgid "Name this session:"
+msgstr "Beri nama sesi ini:"
+
+# auto-translated
+#. Menu item which names the auto-started session that is recording now,
+#. making
+#. it the active session everyone sees.
+#: templates/sessions.html:41
+msgid "Name to make active"
+msgstr "Nama untuk diaktifkan"
+
+# auto-translated
+#. Title of the dialog confirming deletion of a session and all its plays.
+#. Menu item which deletes the session and every play recorded in it.
+#: templates/sessions.html:45 templates/sessions.html:723
+msgid "Delete session"
+msgstr "Hapus sesi"
+
+# auto-translated
+#. Confirmation before deleting a session and every play recorded in it.
+#. {session} is replaced with its name.
+#: templates/sessions.html:47
+#, python-brace-format
+msgid "Delete {session} and all of its plays?"
+msgstr "Hapus {session} dan semua pemutarannya?"
+
+# auto-translated
+#. Title of the dialog confirming deletion of every play in a session.
+#. Button label confirming the clearing of a session's plays.
+#. Menu item which deletes every play in the session but keeps the session
+#. itself.
+#: templates/sessions.html:51 templates/sessions.html:55
+#: templates/sessions.html:718
+msgid "Clear plays"
+msgstr "Permainan yang jelas"
+
+# auto-translated
+#. Confirmation before deleting every play in a session while keeping the
+#. session. {session} is replaced with its name.
+#: templates/sessions.html:53
+#, python-brace-format
+msgid "Delete every play recorded in {session}? The session itself is kept."
+msgstr ""
+"Hapus semua pemutaran yang tercatat di {session}? Sesinya sendiri tetap "
+"disimpan."
+
+# auto-translated
+#. Shown when no sessions have been recorded yet.
+#: templates/sessions.html:57
+msgid "No sessions yet."
+msgstr "Belum ada sesi."
+
+# auto-translated
+#. Shown when a session has no plays, so nobody has sung in it.
+#: templates/sessions.html:59
+msgid "Nobody has sung in this session."
+msgstr "Tidak ada yang bernyanyi di sesi ini."
+
+# auto-translated
+#. Title of the dialog confirming that an old session is made the active one.
+#: templates/sessions.html:61
+msgid "Activate session"
+msgstr "Aktifkan sesi"
+
+# auto-translated
+#. Confirmation before making an old session the one new songs are recorded
+#. against.
+#: templates/sessions.html:63
+#, python-brace-format
+msgid ""
+"Make {session} the active session? New songs will be recorded against it."
+msgstr "Jadikan {session} sesi aktif? Lagu-lagu baru akan direkam dengan itu."
+
+# auto-translated
+#. Button label confirming that an old session is made the active one.
+#: templates/sessions.html:65
+msgid "Activate"
+msgstr "Aktifkan"
+
+# auto-translated
+#. Tooltip on the arrow which expands a session to list who sang in it.
+#: templates/sessions.html:156
+msgid "Show who sang"
+msgstr "Tunjukkan siapa yang bernyanyi"
+
+# auto-translated
+#. Link inside an expanded session which opens the play log filtered to it.
+#: templates/sessions.html:175
+msgid "Show these plays"
+msgstr "Tunjukkan drama ini"
+
+# auto-translated
+#. Heading for the section showing the session currently being recorded.
+#: templates/sessions.html:608
+msgid "Current Session"
+msgstr "Sesi Saat Ini"
+
+# auto-translated
+#. Placeholder inside the box naming a session as it is started.
+#: templates/sessions.html:625
+msgid "Name this session..."
+msgstr "Beri nama sesi ini..."
+
+# auto-translated
+#. Button which starts a new play history session.
+#: templates/sessions.html:631
+msgid "Start session"
+msgstr "Mulai sesi"
+
+# auto-translated
+#. Button which closes the session that is currently running.
+#. Menu item which closes the session that is currently running.
+#: templates/sessions.html:637 templates/sessions.html:697
+msgid "End session"
+msgstr "Akhiri sesi"
+
+# auto-translated
+#. Heading for the list of past karaoke sessions.
+#: templates/sessions.html:643
+msgid "Session History"
+msgstr "Riwayat Sesi"
+
+# auto-translated
+#. Checkbox which hides the sessions PiKaraoke started on its own, which the
+#. host never named.
+#: templates/sessions.html:652
+msgid "Hide auto-started"
+msgstr "Sembunyikan mulai otomatis"
+
+# auto-translated
+#. Session list column header for the session name.
+#. Label before the dropdown choosing which karaoke session a page reports on.
+#: templates/partials/session_filter.html:14 templates/sessions.html:668
+msgid "Session"
+msgstr "Sidang"
+
+# auto-translated
+#. Session list column header for when the session started.
+#: templates/sessions.html:670
+msgid "Started"
+msgstr "Dimulai"
+
+# auto-translated
+#. Menu item which makes an old session the one new songs are recorded
+#. against.
+#: templates/sessions.html:692
+msgid "Make active"
+msgstr "Jadikan aktif"
+
+# auto-translated
+#. Menu item which downloads the session's play log as a CSV file for
+#. spreadsheets.
+#: templates/sessions.html:702
+msgid "Export CSV"
+msgstr "Ekspor CSV"
+
+# auto-translated
+#. Menu item which downloads the session's play log as a plain-text,
+#. human-readable set list.
+#: templates/sessions.html:707
+msgid "Export list (text)"
+msgstr "Ekspor daftar (teks)"
+
+#. Title of the dialog confirming the user wants to quit Pikaraoke.
+#: templates/settings.html:74
+msgid "Quit PiKaraoke"
+msgstr "Keluar dari PiKaraoke"
+
+#. Confirmation text whe the user selects quit.
+#: templates/settings.html:76
+msgid "Are you sure you want to quit?"
+msgstr "Yakin ingin keluar dari aplikasi?"
+
+#. Button label confirming quit.
+#: templates/settings.html:78
+msgid "Quit"
+msgstr "Keluar"
+
+#. Title of the dialog confirming the user wants to shut the machine down.
+#. Button label confirming shutdown.
+#: templates/settings.html:89 templates/settings.html:93
+msgid "Shut down"
+msgstr "Matikan"
+
+#. Confirmation text whe the user starts to turn off the machine running
+#. Pikaraoke.
+#: templates/settings.html:91
+msgid "Are you sure you want to shut down?"
+msgstr "Yakin ingin mematikan perangkat?"
+
+#. Title of the dialog confirming a reset of all settings to their defaults.
+#. Button which returns every preference to its default.
+#: templates/settings.html:104 templates/settings.html:1199
+msgid "Reset settings"
+msgstr "Setel ulang pengaturan"
+
+# auto-translated
+#. Confirmation text when the user resets all settings to their defaults.
+#: templates/settings.html:106
+msgid "Are you sure you want to reset all settings to their defaults?"
+msgstr "Yakin ingin menyetel ulang semua pengaturan ke nilai bawaannya?"
+
+#. Button label confirming the reset of all settings.
+#. Title of the card holding the two destructive reset actions, set apart at
+#. the foot of the page.
+#: templates/settings.html:109 templates/settings.html:1192
+msgid "Reset"
+msgstr "Setel ulang"
+
+#. Title of the dialog confirming a reboot of the machine running Pikaraoke.
+#. Button label confirming the reboot.
+#: templates/settings.html:129 templates/settings.html:133
+msgid "Reboot"
+msgstr "Mulai ulang"
+
+#. Confirmation text whe the user starts to reboot the machine running
+#. Pikaraoke.
+#: templates/settings.html:131
+msgid "Are you sure you want to reboot?"
+msgstr "Yakin ingin merestart perangkat?"
+
+#. Confirmation text whe the user asks to update yt-dlp.
+#: templates/settings.html:146
+msgid ""
+"Are you sure you want to update yt-dlp right now? Current and pending "
+"downloads may fail."
+msgstr ""
+"Yakin ingin memperbarui yt-dlp sekarang? Download yang sedang berjalan atau "
+"menunggu bisa gagal."
+
+#. Button label confirming the yt-dlp update.
+#: templates/settings.html:148
+msgid "Update"
+msgstr "Perbarui"
+
+# auto-translated
+#. Title of the dialog confirming removal of the administrator password.
+#. Button label confirming removal of the administrator password.
+#. Button which removes the administrator password, making everyone an admin.
+#: templates/settings.html:158 templates/settings.html:164
+#: templates/settings.html:1177
+msgid "Clear password"
+msgstr "Hapus kata sandi"
+
+#. Body of the dialog confirming removal of the administrator password.
+#: templates/settings.html:160
+msgid "Remove the administrator password?"
+msgstr "Hapus kata sandi administrator?"
+
+# auto-translated
+#. Warning shown set apart in the dialog, explaining that clearing the
+#. password
+#. opens admin features to everyone on the network.
+#: templates/settings.html:162
+msgid ""
+"Everyone on the network becomes an admin, with full access to player "
+"controls, song editing and shutdown."
+msgstr ""
+"Semua orang di jaringan menjadi admin, dengan akses penuh ke kontrol "
+"pemutar, pengeditan lagu, dan mematikan."
+
+# auto-translated
+#: templates/settings.html:239 templates/settings.html:811
+msgid ""
+"No microphones detected. Connect a USB or Bluetooth mic and click Refresh."
+msgstr ""
+"Tidak ada mikrofon yang terdeteksi. Hubungkan mikrofon USB atau Bluetooth "
+"dan klik Refresh."
+
+# auto-translated
+#: templates/settings.html:305
+msgid "Scanning..."
+msgstr "Memindai..."
+
+# auto-translated
+#: templates/settings.html:307 templates/settings.html:832
+msgid "Refresh"
+msgstr "Menyegarkan"
+
+# auto-translated
+#. Title of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:343
+msgid "Delete all history"
+msgstr "Hapus semua riwayat"
+
+# auto-translated
+#. Body of the dialog confirming deletion of the entire play history.
+#: templates/settings.html:345
+msgid "Delete ALL play history - every session and every play, for good?"
+msgstr ""
+"Hapus SEMUA riwayat pemutaran, setiap sesi dan setiap pemutaran, secara "
+"permanen?"
+
+# auto-translated
+#. Button label confirming deletion of the entire play history.
+#: templates/settings.html:348
+msgid "Delete all"
+msgstr "Hapus semua"
+
+# auto-translated
+#. Notification shown once the play history has been erased.
+#: templates/settings.html:357
+msgid "Play history erased"
+msgstr "Riwayat pemutaran terhapus"
+
+#. Placeholder in the backups dropdown when there are none yet.
+#: templates/settings.html:401
+msgid "No backups yet"
+msgstr "Belum ada cadangan"
+
+# auto-translated
+#. Count of songs appended to a backup's label, e.g. "42 songs".
+#: templates/settings.html:406
+msgid "songs"
+msgstr "lagu"
+
+#. Notification when Back up now writes nothing because the database is
+#. unchanged.
+#: templates/settings.html:419
+msgid "No backup needed: nothing has changed since the last one"
+msgstr "Tidak perlu cadangan: tidak ada yang berubah sejak yang terakhir"
+
+#. Notification after a backup is written.
+#: templates/settings.html:422
+msgid "Backup saved"
+msgstr "Cadangan disimpan"
+
+#. Notification when downloading an earlier backup failed.
+#: templates/settings.html:443
+msgid "Could not download the backup"
+msgstr "Tidak dapat mengunduh cadangan"
+
+#. Notification after the database is restored from a backup.
+#: templates/settings.html:455
+msgid "Database restored"
+msgstr "Basis data dipulihkan"
+
+#. Notification when a restore failed.
+#: templates/settings.html:459 templates/settings.html:462
+msgid "Restore failed"
+msgstr "Pemulihan gagal"
+
+#. Title of the confirm dialog before restoring a backup.
+#: templates/settings.html:471
+msgid "Restore this backup?"
+msgstr "Pulihkan cadangan ini?"
+
+#. Body of the restore confirm dialog.
+#: templates/settings.html:473
+msgid ""
+"The database is replaced from this backup, then synced against your song "
+"files."
+msgstr ""
+"Basis data diganti dari cadangan ini, lalu disinkronkan dengan berkas lagu "
+"Anda."
+
+#. Irreversibility line in the restore confirm dialog.
+#: templates/settings.html:475 templates/settings.html:521
+msgid "The current database is backed up first, then overwritten."
+msgstr "Basis data saat ini dicadangkan dulu, lalu ditimpa."
+
+#. Confirm button label in the restore dialog.
+#: templates/settings.html:477 templates/settings.html:522
+#: templates/settings.html:1048
+msgid "Restore"
+msgstr "Pulihkan"
+
+#. Title of the confirm dialog before deleting one saved backup.
+#: templates/settings.html:487
+msgid "Delete this backup?"
+msgstr "Hapus cadangan ini?"
+
+#. Body of the delete-backup confirm dialog.
+#: templates/settings.html:489
+msgid ""
+"This saved backup is removed. Your other backups and the current database "
+"are untouched."
+msgstr ""
+"Cadangan tersimpan ini dihapus. Cadangan lain dan basis data saat ini tidak "
+"terpengaruh."
+
+#. Irreversibility line in the delete-backup confirm dialog.
+#: templates/settings.html:491
+msgid "The backup file is permanently deleted."
+msgstr "Berkas cadangan dihapus secara permanen."
+
+#. Notification after a saved backup is deleted.
+#: templates/settings.html:499
+msgid "Backup deleted"
+msgstr "Cadangan dihapus"
+
+#. Title of the confirm dialog before restoring an uploaded backup.
+#: templates/settings.html:518
+msgid "Restore from this file?"
+msgstr "Pulihkan dari berkas ini?"
+
+#. Body of the upload-restore confirm dialog.
+#: templates/settings.html:520
+msgid ""
+"The database is replaced from the uploaded backup, then synced against your "
+"song files."
+msgstr ""
+"Basis data diganti dari cadangan yang diunggah, lalu disinkronkan dengan "
+"berkas lagu Anda."
+
+#. Title of the confirm dialog before erasing the whole database.
+#: templates/settings.html:534
+msgid "Reset the whole database?"
+msgstr "Setel ulang seluruh basis data?"
+
+#. Body of the reset-database confirm dialog.
+#: templates/settings.html:536
+msgid ""
+"Erases the song metadata, singers and play history. The song index rebuilds "
+"from your files."
+msgstr ""
+"Menghapus metadata lagu, penyanyi, dan riwayat pemutaran. Indeks lagu "
+"dibangun ulang dari berkas Anda."
+
+#. Irreversibility line in the reset-database confirm dialog.
+#: templates/settings.html:538
+msgid ""
+"The current database is backed up first, then erased. This cannot be undone."
+msgstr ""
+"Basis data saat ini dicadangkan dulu, lalu dihapus. Tindakan ini tidak dapat"
+" dibatalkan."
+
+#. Confirm button label in the reset-database dialog.
+#. Button which erases the entire database.
+#: templates/settings.html:540 templates/settings.html:1211
+msgid "Reset database"
+msgstr "Setel ulang basis data"
+
+#. Notification after the database is reset.
+#: templates/settings.html:546
+msgid "Database reset"
+msgstr "Basis data disetel ulang"
+
+#: templates/settings.html:549 templates/settings.html:552
+msgid "Reset failed"
+msgstr "Penyetelan ulang gagal"
+
+# auto-translated
+#: templates/settings.html:568
+msgid "Library sync complete"
+msgstr "Sinkronisasi perpustakaan selesai"
+
+#. Title of the admin section.
+#: templates/settings.html:604 templates/settings.html:1150
+msgid "Admin"
+msgstr "Admin"
+
+#. Title fo the form to enter the administrator password.
+#: templates/settings.html:609
+msgid "Enter the administrator password"
+msgstr "Masukkan kata sandi administrator"
+
+#. Text on submit button for the admin login form.
+#: templates/settings.html:617
+msgid "Login"
+msgstr "Masuk"
+
+# auto-translated
+#. Tells a locked-out host how to reset a forgotten admin password.
+#: templates/settings.html:622
+msgid ""
+"Forgotten it? Restart PiKaraoke with --admin-password to set a new one."
+msgstr ""
+"Lupa? Mulai ulang PiKaraoke dengan --admin-password untuk menyetel yang "
+"baru."
+
+#. Header of the settings section for the screen the videos play on, usually a
+#. TV, and what it shows between songs.
+#: templates/settings.html:637
+msgid "Splash screen"
+msgstr "Layar pembuka"
+
+#. One-line summary under the Splash screen heading, naming the controls
+#. inside
+#. it.
+#: templates/settings.html:639
+msgid "Logo, clock, screensaver and overlays"
+msgstr "Logo, jam, screensaver, dan overlay"
+
+#. Checkbox label which enable/disables the URL display
+#: templates/settings.html:644
+msgid "Hide the URL"
+msgstr "Sembunyikan URL"
+
+#. Checkbox label which enable/disables the QR code display
+#: templates/settings.html:648
+msgid "Hide the QR code"
+msgstr "Sembunyikan kode QR"
+
+# auto-translated
+#. Checkbox label which enables/disables the karaoke session name shown under
+#. the logo on the splash screen
+#: templates/settings.html:652
+msgid "Hide the session name"
+msgstr "Sembunyikan nama sesi"
+
+#. Checkbox label which enables/disables the logo in the middle of the splash
+#. screen
+#: templates/settings.html:656
+msgid "Hide the logo"
+msgstr "Sembunyikan logo"
+
+#. Checkbox label which enable/disables showing overlay data on the splash
+#. screen
+#: templates/settings.html:661
+msgid "Hide all overlays"
+msgstr "Sembunyikan semua overlay"
+
+#: templates/settings.html:662
+msgid "Now playing, up next and the QR code."
+msgstr "Sedang diputar, berikutnya, dan kode QR."
+
+#. Checkbox label which enable/disables notifications on the splash screen
+#: templates/settings.html:667
+msgid "Hide notifications"
+msgstr "Sembunyikan notifikasi"
+
+# auto-translated
+#. Checkbox label which enable/disables the digital clock on the splash screen
+#: templates/settings.html:671
+msgid "Show the clock"
+msgstr "Tampilkan jam"
+
+#. Numberbox label for setting the inactive delay before showing the
+#. screensaver
+#: templates/settings.html:676
+msgid "Screensaver after (seconds)"
+msgstr "Screensaver setelah (detik)"
+
+#: templates/settings.html:677
+msgid "0 turns it off."
+msgstr "0 menonaktifkannya."
+
+# auto-translated
+#. Numberbox label for setting how large the text and overlays on the splash
+#. screen are drawn
+#: templates/settings.html:683
+msgid "Size of the overlays"
+msgstr "Ukuran overlay"
+
+#: templates/settings.html:684
+msgid "1 is normal size, 1.5 suits a large TV."
+msgstr "1 adalah ukuran normal, 1,5 cocok untuk TV besar."
+
+#. Header of the settings section for the music and video the splash screen
+#. plays between songs.
+#: templates/settings.html:695
+msgid "Background music and video"
+msgstr "Musik dan video latar"
+
+#. One-line summary under the Background music and video heading, naming the
+#. controls inside it.
+#: templates/settings.html:697
+msgid "Idle-time music, video and volume"
+msgstr "Musik, video, dan volume saat idle"
+
+#. Checkbox label which enable/disables background music on the Splash Screen
+#: templates/settings.html:702
+msgid "Disable background music"
+msgstr "Nonaktifkan musik latar belakang"
+
+#. Checkbox label which enable/disables background video on the Splash Screen
+#: templates/settings.html:706
+msgid "Disable background video"
+msgstr "Nonaktifkan video latar belakang"
+
+#. Numberbox label for setting the background music volume
+#: templates/settings.html:711
+msgid "Background music volume"
+msgstr "Volume musik latar"
+
+#: templates/settings.html:712 templates/settings.html:732
+msgid "0 to 100."
+msgstr "0 sampai 100."
+
+#. Header of the settings section for how a song is played: volume,
+#. transcoding
+#. and microphones.
+#: templates/settings.html:723
+msgid "Playback and audio"
+msgstr "Pemutaran dan audio"
+
+#. One-line summary under the Playback and audio heading, naming the controls
+#. inside it.
+#: templates/settings.html:725
+msgid "Volume, next-song delay, transcoding and mics"
+msgstr "Volume, jeda sebelum lagu berikutnya, transcoding, dan mikrofon"
+
+#. Numberbox label for setting the default video volume
+#: templates/settings.html:731
+msgid "Default volume"
+msgstr "Volume bawaan"
+
+#. Numberbox label for setting the delay before playing the next song
+#: templates/settings.html:737
+msgid "Delay before the next song (seconds)"
+msgstr "Jeda sebelum lagu berikutnya (detik)"
+
+#. Checkbox label which enable/disables audio volume normalization
+#: templates/settings.html:741
+msgid "Normalize audio volume"
+msgstr "Normalisasi volume audio"
+
+#. Checkbox label which enable/disables full transcode before playback
+#: templates/settings.html:746
+msgid "Transcode fully before playing"
+msgstr "Transcode sepenuhnya sebelum memutar"
+
+#: templates/settings.html:747
+msgid "Better browser compatibility, slower starts. Ignores the buffer size."
+msgstr ""
+"Kompatibilitas browser lebih baik, mulai lebih lambat. Mengabaikan ukuran "
+"buffer."
+
+#. Numberbox label for setting the buffer size in kilobytes
+#: templates/settings.html:753
+msgid "Buffer size (kilobytes)"
+msgstr "Ukuran buffer (kilobyte)"
+
+#: templates/settings.html:754
+msgid "How much of a video is transcoded before it is sent to the screen."
+msgstr "Seberapa banyak video yang di-transcode sebelum dikirim ke layar."
+
+#. Numberbox label for audio video synchronization
+#: templates/settings.html:760
+msgid "Audio delay (seconds)"
+msgstr "Jeda audio (detik)"
+
+#: templates/settings.html:761
+msgid "Negative plays the audio earlier, positive later."
+msgstr "Nilai negatif memutar audio lebih awal, positif lebih lambat."
+
+#. Checkbox label: render CDG server-side (pixel scaling) instead of on the
+#. player.
+#: templates/settings.html:767
+msgid "Render CDG server-side"
+msgstr "Render CDG di sisi server"
+
+#. Help under the server-side CDG rendering setting: what it renders and its
+#. cost.
+#: templates/settings.html:769
+msgid ""
+"Renders CDG and its background on the server, for players that can't do it "
+"themselves (some TVs). Off renders them on the player. Uses more CPU."
+msgstr ""
+"Merender CDG dan latarnya di server, untuk pemutar yang tidak bisa "
+"melakukannya sendiri (beberapa TV). Jika mati, keduanya dirender di pemutar."
+" Menggunakan lebih banyak CPU."
+
+#. Checkbox label enabling an image or video background behind CDG/MP3+G
+#. graphics.
+#: templates/settings.html:775
+msgid "Background behind CDG lyrics"
+msgstr "Latar di belakang lirik CDG"
+
+#. Help under the CDG background setting when a media folder is configured.
+#: templates/settings.html:778
+msgid "Shows images and videos from your folder behind the lyrics."
+msgstr "Menampilkan gambar dan video dari folder Anda di belakang lirik."
+
+#. Terse help under the greyed-out CDG background setting; names the
+#. command-line option that enables it.
+#: templates/settings.html:782
+msgid "Set --cdg-bg-media-path to enable."
+msgstr "Setel --cdg-bg-media-path untuk mengaktifkan."
+
+#. Checkbox label for letting singers watch the playing song on their phone,
+#. synced to the TV.
+#: templates/settings.html:789
+msgid "Let singers watch on their phones"
+msgstr "Izinkan penyanyi menonton di ponsel mereka"
+
+#. Help under the phone-video setting: what it does and its bandwidth cost.
+#: templates/settings.html:791
+msgid ""
+"Shows the playing video on the home screen, synced to the TV. Each phone "
+"adds to Wi-Fi use."
+msgstr ""
+"Menampilkan video yang sedang diputar di layar beranda, tersinkron dengan "
+"TV. Setiap ponsel menambah penggunaan Wi-Fi."
+
+#. Numberbox label capping how many phones can watch the video at once.
+#: templates/settings.html:797
+msgid "Phones watching at once"
+msgstr "Ponsel yang menonton sekaligus"
+
+#. Help under the phone-watchers cap: why it is limited.
+#: templates/settings.html:799
+msgid "Each phone adds to Wi-Fi use, so keep this low."
+msgstr "Setiap ponsel menambah penggunaan Wi-Fi, jadi jaga tetap rendah."
+
+# auto-translated
+#: templates/settings.html:808
+msgid ""
+"Microphones detected on the server. Audio is routed directly to speakers."
+msgstr "Mikrofon terdeteksi di server. Audio disalurkan langsung ke speaker."
+
+# auto-translated
+#: templates/settings.html:816
+msgid "Latency"
+msgstr "Latensi"
+
+# auto-translated
+#: templates/settings.html:824
+msgid "Echo cancellation"
+msgstr "Pembatalan gema"
+
+# auto-translated
+#: templates/settings.html:826
+msgid "Experimental"
+msgstr "Eksperimental"
+
+# auto-translated
+#: templates/settings.html:827
+msgid "(reduces feedback, adds latency)"
+msgstr "(mengurangi umpan balik, menambah latensi)"
+
+# auto-translated
+#: templates/settings.html:835
+msgid ""
+"Microphone support is unavailable. Required audio tools are not installed."
+msgstr ""
+"Dukungan mikrofon tidak tersedia. Alat audio yang diperlukan tidak diinstal."
+
+# auto-translated
+#: templates/settings.html:838
+msgid "On Linux / Raspberry Pi, install it with:"
+msgstr "Di Linux/Raspberry Pi, instal dengan:"
+
+# auto-translated
+#: templates/settings.html:840
+msgid "and restart PiKaraoke."
+msgstr "dan mulai ulang PiKaraoke."
+
+#. One-line summary under the Queue heading, naming the controls inside it.
+#: templates/settings.html:854
+msgid "Autoplay, songs per singer and fair queue"
+msgstr "Putar otomatis, lagu per penyanyi, dan antrian adil"
+
+#: templates/settings.html:861
+msgid "Play the next song automatically."
+msgstr "Putar lagu berikutnya secara otomatis."
+
+#. Numberbox label for limitting the number of songs for each player
+#: templates/settings.html:867
+msgid "Songs per singer"
+msgstr "Lagu per penyanyi"
+
+#: templates/settings.html:868
+msgid "0 for no limit."
+msgstr "0 untuk tanpa batas."
+
+#. Checkbox label which enable/disables fair queue (round-robin) mode
+#: templates/settings.html:874
+msgid "Enable fair queue"
+msgstr "Aktifkan antrian adil"
+
+#: templates/settings.html:875
+msgid "Round-robin: singers take turns."
+msgstr "Bergiliran: para penyanyi bergantian."
+
+#. One-line summary under the Singers heading, naming the controls inside it.
+#: templates/settings.html:888
+msgid "Password protection for singer names"
+msgstr "Perlindungan kata sandi untuk nama penyanyi"
+
+# auto-translated
+#. Checkbox label for making a singer password mandatory before queueing.
+#: templates/settings.html:894
+msgid "Require a singer password"
+msgstr "Wajibkan kata sandi penyanyi"
+
+#: templates/settings.html:895
+msgid ""
+"Everyone must lock their name with a password before queueing a song or "
+"saving a favourite."
+msgstr ""
+"Semua orang harus mengunci namanya dengan kata sandi sebelum mengantrekan "
+"lagu atau menyimpan favorit."
+
+# auto-translated
+#. Header of the settings section for the score screen shown after each song.
+#: templates/settings.html:906
+msgid "Scoring"
+msgstr "Penilaian"
+
+#. One-line summary under the Scoring heading, naming the controls inside it.
+#: templates/settings.html:908
+msgid "The score screen and its phrases"
+msgstr "Layar skor dan frasanya"
+
+#. Checkbox label which enable/disables the Score Screen
+#: templates/settings.html:913
+msgid "Disable the score screen after each song"
+msgstr "Nonaktifkan layar skor setelah setiap lagu"
+
+#. Help text explaining how to add phrases
+#: templates/settings.html:918
+msgid "Add one phrase per line in each box and hit save."
+msgstr "Tambahkan satu frasa per baris di setiap kotak, lalu tekan simpan."
+
+#. Title for LOW Score Phrases
+#: templates/settings.html:920
+msgid "LOW Score Phrases (score < 30)"
+msgstr "Frasa Skor RENDAH (skor < 30)"
+
+#. Placeholder for the low score phrases textarea
+#: templates/settings.html:922
+msgid "Could be better..."
+msgstr "Bisa lebih baik lagi..."
+
+#. Title for MID Score Phrases
+#: templates/settings.html:924
+msgid "MID Score Phrases (30 <= score < 60)"
+msgstr "Frasa Skor SEDANG (30 <= skor < 60)"
+
+#. Placeholder for the MID score phrases textarea
+#: templates/settings.html:926
+msgid "That was ok..."
+msgstr "Lumayan lah..."
+
+#. Title for HIGH Score Phrases
+#: templates/settings.html:928
+msgid "HIGH Score Phrases (60 <= score)"
+msgstr "Frasa Skor TINGGI (60 <= skor)"
+
+#. Placeholder for the HIGH score phrases textarea
+#: templates/settings.html:930
+msgid "Wonderful..."
+msgstr "Luar biasa…"
+
+#. Button which saves the score phrases entered in the three boxes above it.
+#: templates/settings.html:932
+msgid "Save phrases"
+msgstr "Simpan frasa"
+
+#. Header of the settings section for how songs download and how the Songs
+#. page
+#. shows them.
+#: templates/settings.html:941
+msgid "Song display and downloading"
+msgstr "Tampilan dan pengunduhan lagu"
+
+#. One-line summary under the Song display and downloading heading, naming the
+#. controls inside it.
+#: templates/settings.html:943
+msgid "Download quality, title cleanup and the Songs page"
+msgstr "Kualitas unduhan, pembersihan judul, dan halaman Lagu"
+
+#. Checkbox label which enable/disables high quality video downloads
+#: templates/settings.html:948
+msgid "Download high quality videos"
+msgstr "Unduh video berkualitas tinggi"
+
+# auto-translated
+#. Checkbox label which enables browsing the song library by folder
+#: templates/settings.html:953
+msgid "Enable folder browsing"
+msgstr "Aktifkan penjelajahan folder"
+
+# auto-translated
+#: templates/settings.html:954
+msgid "Adds a Folders view to the Songs page when the library has subfolders."
+msgstr ""
+"Menambahkan tampilan Folder ke halaman Lagu saat pustaka memiliki subfolder."
+
+# auto-translated
+#. Label for the dropdown choosing how many songs are shown per page on the
+#. Songs page.
+#: templates/settings.html:959
+msgid "Songs per page"
+msgstr "Lagu per halaman"
+
+# auto-translated
+#. Checkbox label which enables automatic cleanup of YouTube song titles
+#: templates/settings.html:970
+msgid "Enable automatic YouTube title cleanup"
+msgstr "Aktifkan pembersihan otomatis judul YouTube"
+
+# auto-translated
+#: templates/settings.html:971
+msgid "Strips noise words like \"Karaoke Version HD\"."
+msgstr "Menghapus kata-kata pengganggu seperti \"Karaoke Version HD\"."
+
+# auto-translated
+#. Label for the suggestion name order dropdown
+#: templates/settings.html:978
+msgid "Order of iTunes suggested song names"
+msgstr "Urutan nama lagu yang disarankan iTunes"
+
+# auto-translated
+#. Option for naming songs artist first, e.g. "Abba - Waterloo".
+#: templates/settings.html:982
+msgid "Artist - Title"
+msgstr "Artis - Judul"
+
+# auto-translated
+#. Option for naming songs title first, e.g. "Waterloo - Abba".
+#: templates/settings.html:984
+msgid "Title - Artist"
+msgstr "Judul - Artis"
+
+#. Checkbox label for renaming a new download to its iTunes match
+#. automatically.
+#: templates/settings.html:1000
+msgid "Auto-rename new downloads on a confident match"
+msgstr ""
+"Ganti nama unduhan baru secara otomatis saat ada kecocokan yang meyakinkan"
+
+#: templates/settings.html:1001
+msgid ""
+"Only on an exact iTunes match of both artist and title, which the country "
+"above may name in its own language."
+msgstr ""
+"Hanya saat artis dan judul cocok persis di iTunes, yang mungkin dinamai oleh"
+" negara di atas dalam bahasanya sendiri."
+
+#. Header of the settings section for operations on the song database.
+#: templates/settings.html:1015
+msgid "Database"
+msgstr "Basis data"
+
+#. One-line summary under the Database heading.
+#: templates/settings.html:1017
+msgid "Song count, syncing, backup and restore"
+msgstr "Jumlah lagu, sinkronisasi, pencadangan, dan pemulihan"
+
+# auto-translated
+#. Song count display in the database section.
+#: templates/settings.html:1024
+msgid "Songs in database:"
+msgstr "Lagu dalam basis data:"
+
+# auto-translated
+#. Help text explaining what Sync Now does.
+#: templates/settings.html:1026
+msgid "Reconciles the library with the song directory in the background."
+msgstr "Rekonsiliasi perpustakaan dengan direktori lagu di latar belakang."
+
+#. Title beside the Back up now button.
+#: templates/settings.html:1034
+msgid "Backup"
+msgstr "Cadangan"
+
+#. Help text explaining what a backup saves.
+#: templates/settings.html:1036
+msgid ""
+"Saves the metadata, singers and play history the song files cannot rebuild."
+msgstr ""
+"Menyimpan metadata, penyanyi, dan riwayat pemutaran yang tidak dapat "
+"dibangun ulang oleh berkas lagu."
+
+#. Button that writes a database backup.
+#: templates/settings.html:1039
+msgid "Back up now"
+msgstr "Cadangkan sekarang"
+
+#: templates/settings.html:1049
+#, python-format
+msgid "Download"
+msgstr "Unduh"
+
+#. Help text beside the Upload a backup button.
+#: templates/settings.html:1056
+msgid "Restore from a backup kept on another device."
+msgstr "Pulihkan dari cadangan yang disimpan di perangkat lain."
+
+#. Button that opens a file picker to restore from an uploaded backup.
+#: templates/settings.html:1060
+msgid "Upload a backup"
+msgstr "Unggah cadangan"
+
+#. Switch label to write a backup each time the server starts.
+#: templates/settings.html:1063
+msgid "Back up when the server starts"
+msgstr "Cadangkan saat server dimulai"
+
+#. Label for the number of backups to keep before the oldest are pruned.
+#: templates/settings.html:1067
+msgid "Backups to keep"
+msgstr "Cadangan yang disimpan"
+
+#. Label for the read-only backup directory path, set at launch with
+#. --backup-path.
+#: templates/settings.html:1073
+msgid "Backup location"
+msgstr "Lokasi cadangan"
+
+#. Header of the settings section for the interface language and the computer
+#. running Pikaraoke.
+#: templates/settings.html:1084
+msgid "System"
+msgstr "Sistem"
+
+#. One-line summary under the System heading, naming the controls inside it.
+#: templates/settings.html:1086
+msgid "Language, keep-awake and yt-dlp updates"
+msgstr "Bahasa, tetap aktif, dan pembaruan yt-dlp"
+
+# auto-translated
+#. Shown instead of the keep-awake checkbox when running in a container.
+#: templates/settings.html:1103
+msgid ""
+"Keep the server awake: unavailable in a container. Disable sleep on the "
+"host."
+msgstr ""
+"Jaga agar server tetap aktif: tidak tersedia dalam wadah. Nonaktifkan mode "
+"tidur pada host."
+
+# auto-translated
+#. Shown instead of the keep-awake checkbox when the required tool is missing.
+#: templates/settings.html:1105
+msgid ""
+"Keep the server awake: needs systemd-inhibit (Linux) or caffeinate (macOS)."
+msgstr ""
+"Jaga agar server tetap aktif: memerlukan systemd-inhibit (Linux) atau "
+"caffeinate (macOS)."
+
+# auto-translated
+#. Shown instead of the keep-awake checkbox on platforms without a wake lock.
+#: templates/settings.html:1107
+msgid "Keep the server awake: not supported on this platform."
+msgstr "Jaga agar server tetap aktif: tidak didukung pada platform ini."
+
+# auto-translated
+#. Checkbox label which stops the server machine from sleeping
+#: templates/settings.html:1112
+msgid "Keep the server awake while PiKaraoke is running"
+msgstr "Jaga agar server tetap aktif saat PiKaraoke sedang berjalan"
+
+#. Label for the YT-DLP update on the updates section
+#: templates/settings.html:1119
+msgid "YT-DLP update"
+msgstr "Perbarui yt-dlp"
+
+#. Help text beside the yt-dlp update button.
+#: templates/settings.html:1121
+msgid ""
+"Updates yt-dlp to the latest version, which may fix broken downloads and "
+"searches."
+msgstr ""
+"Memperbarui yt-dlp ke versi terbaru, yang dapat memperbaiki unduhan dan "
+"pencarian yang rusak."
+
+#. Title for section containing a few other options on the Info page.
+#. Text for button
+#: templates/settings.html:1131 templates/settings.html:1140
+msgid "Expand Raspberry Pi filesystem"
+msgstr "Perluas partisi Raspberry Pi"
+
+# auto-translated
+#. Explainitory text which explains why you might want to expand the
+#. filesystem.
+#: templates/settings.html:1133
+msgid ""
+"If you just installed the pre-built pikaraoke pi image and your SD card is larger than 4GB,\n"
+"\t\t\t\t\t\t\tyou may want to expand the filesystem to utilize the remaining space. You only need to do this once.\n"
+"\t\t\t\t\t\t\tThis will reboot the system."
+msgstr ""
+"Jika Anda baru saja memasang gambar pikaraoke pi bawaan dan kartu SD Anda lebih besar dari 4 GB,\n"
+"\t\t\t\t\t\t\tAnda mungkin ingin memperluas sistem file untuk memanfaatkan ruang yang tersisa. Anda hanya perlu melakukan ini sekali saja.\n"
+"\t\t\t\t\t\t\tIni akan me-reboot sistem."
+
+# auto-translated
+#. Explains the admin password field when a password is already set.
+#: templates/settings.html:1156
+msgid ""
+"Change the administrator password. Every other device will need to log in "
+"again."
+msgstr ""
+"Ubah kata sandi administrator. Setiap perangkat lain harus masuk lagi."
+
+# auto-translated
+#. Explains the admin password field when no password has been set.
+#: templates/settings.html:1159
+msgid ""
+"Everyone on the network is an admin. Set a password to keep the player "
+"controls, song editing and shutdown to yourself."
+msgstr ""
+"Semua orang di jaringan adalah admin. Tetapkan kata sandi untuk menjaga "
+"kontrol pemutar, pengeditan lagu, dan mematikannya sendiri."
+
+# auto-translated
+#. Button which saves a new administrator password.
+#: templates/settings.html:1168
+msgid "Save password"
+msgstr "Simpan kata sandi"
+
+#. Help text explaining what Reset settings does.
+#: templates/settings.html:1197
+msgid "Returns every setting to its default."
+msgstr "Mengembalikan setiap pengaturan ke nilai bawaannya."
+
+# auto-translated
+#. Help text explaining what Reset all history does.
+#: templates/settings.html:1203
+msgid "Deletes every session and every play on record. This cannot be undone."
+msgstr ""
+"Menghapus setiap sesi dan setiap pemutaran yang direkam. Hal ini tidak dapat"
+" dibatalkan."
+
+# auto-translated
+#. Button which deletes the entire play history, every session and every play.
+#: templates/settings.html:1205
+msgid "Reset all history"
+msgstr "Setel ulang semua riwayat"
+
+#. Help text explaining what Reset database does.
+#: templates/settings.html:1209
+msgid ""
+"Erases the whole database: the song metadata, singers and play history "
+"together. The song index rebuilds from the files. This cannot be undone."
+msgstr ""
+"Menghapus seluruh basis data: metadata lagu, penyanyi, dan riwayat pemutaran"
+" sekaligus. Indeks lagu dibangun ulang dari berkas. Tindakan ini tidak dapat"
+" dibatalkan."
+
+#. Title of the section on shutting down / turning off the machine running
+#. Pikaraoke.
+#: templates/settings.html:1219
+msgid "Shutdown"
+msgstr "Matikan"
+
+#. Explainitory text which explains why to use the shutdown link.
+#: templates/settings.html:1225
+msgid ""
+"Don't just pull the plug! Always shut down your server properly to avoid "
+"data corruption."
+msgstr ""
+"Jangan langsung mencabut kabel! Matikan server dengan benar agar data tidak "
+"rusak."
+
+#. Text for button which turns off Pikaraoke for everyone using it at your
+#. house.
+#: templates/settings.html:1232
+msgid "Quit Pikaraoke"
+msgstr "Keluar dari Pikaraoke"
+
+#. Text for button which reboots the machine running Pikaraoke.
+#: templates/settings.html:1236
+msgid "Reboot System"
+msgstr "Restart Sistem"
+
+#. Text for button which turn soff the machine running Pikaraoke.
+#: templates/settings.html:1239
+msgid "Shutdown System"
+msgstr "Matikan Sistem"
+
+# auto-translated
+#. Shown on the Singers page before anyone has sung or starred a song.
+#: templates/singers.html:36
+msgid "No singers yet."
+msgstr "Belum ada penyanyi."
+
+#. Count of singers ticked for a bulk action. {count} is replaced with a
+#. number.
+#: templates/singers.html:38
+#, python-brace-format
+msgid "{count} selected"
+msgstr "{count} dipilih"
+
+#. Tag shown against a singer merged into another. {name} is the surviving
+#. name.
+#: templates/singers.html:40
+#, python-brace-format
+msgid "merged into {name}"
+msgstr "digabungkan ke {name}"
+
+#. A singer's play total in the merge dialog, singular. {count} is 1.
+#: templates/singers.html:42
+#, python-brace-format
+msgid "{count} play"
+msgstr "{count} pemutaran"
+
+#. A singer's play total in the merge dialog, plural. {count} is replaced with
+#. a number.
+#: templates/singers.html:44
+#, python-brace-format
+msgid "{count} plays"
+msgstr "{count} pemutaran"
+
+#. Title of the dialog confirming a delete of singers.
+#: templates/singers.html:46
+msgid "Delete singers"
+msgstr "Hapus penyanyi"
+
+#. Confirmation before deleting singers who have no plays. {count} is replaced
+#. with a number.
+#: templates/singers.html:48
+#, python-brace-format
+msgid "Delete {count} singer(s)?"
+msgstr "Hapus {count} penyanyi?"
+
+#. Confirmation before deleting singers, naming the plays destroyed with them.
+#. {count} and {plays} are numbers.
+#: templates/singers.html:50
+#, python-brace-format
+msgid "Delete {count} singer(s) and their {plays} play(s)?"
+msgstr "Hapus {count} penyanyi beserta {plays} pemutarannya?"
+
+#. Shown after a delete when none of the selected singers could be found
+#. (already removed elsewhere).
+#: templates/singers.html:56
+msgid "Nothing deleted: those singers were no longer there."
+msgstr "Tidak ada yang dihapus: para penyanyi itu sudah tidak ada."
+
+#. Shown after a delete that removed some; the rest were already gone.
+#. {deleted} and {requested} are numbers.
+#: templates/singers.html:58
+#, python-brace-format
+msgid "Deleted {deleted} of {requested}; the rest were no longer there."
+msgstr "Menghapus {deleted} dari {requested}; sisanya sudah tidak ada."
+
+#. Summary in the merge dialog of which name is folded into which. {loser} and
+#. {survivor} are names.
+#: templates/singers.html:60
+#, python-brace-format
+msgid "{loser} will be merged into {survivor}"
+msgstr "{loser} akan digabungkan ke {survivor}"
+
+#. Tooltip on the lock icon beside a password-protected singer.
+#: templates/singers.html:62
+msgid "Password protected"
+msgstr "Dilindungi kata sandi"
+
+# auto-translated
+#. Title of the dialog confirming clearing singer password locks.
+#: templates/singers.html:64
+msgid "Clear password lock"
+msgstr "Hapus kunci kata sandi"
+
+#. Confirmation before clearing password locks. {count} is replaced with a
+#. number.
+#: templates/singers.html:66
+#, python-brace-format
+msgid ""
+"Clear the password on {count} singer(s)? They keep their data and can set a "
+"new one."
+msgstr ""
+"Hapus kata sandi pada {count} penyanyi? Data mereka tetap ada dan mereka "
+"dapat menetapkan yang baru."
+
+#. Button confirming the clear-lock in its dialog.
+#. Button which clears the password lock on the selected singers.
+#: templates/singers.html:68 templates/singers.html:510
+#: templates/singers.html:512
+msgid "Clear lock"
+msgstr "Hapus kunci"
+
+#. Shown after clearing locks when none of the selected singers had one.
+#: templates/singers.html:70
+msgid "Nothing to clear: none of those singers had a password."
+msgstr ""
+"Tidak ada yang perlu dihapus: tak satu pun penyanyi itu memiliki kata sandi."
+
+# auto-translated
+#. Checkbox which hides singers that were merged into another.
+#: templates/singers.html:499
+msgid "Hide merged"
+msgstr "Sembunyikan yang digabung"
+
+# auto-translated
+#. Button which merges two selected singers into one.
+#. Button confirming a merge of two singers in the merge dialog.
+#: templates/singers.html:505 templates/singers.html:507
+#: templates/singers.html:579
+msgid "Merge"
+msgstr "Gabungkan"
+
+#. Tooltip on the select-column header icon above the row checkboxes.
+#: templates/singers.html:535
+msgid "Select singers to merge or delete"
+msgstr "Pilih penyanyi untuk digabungkan atau dihapus"
+
+# auto-translated
+#. Singer list column header for the date the singer first sang.
+#: templates/singers.html:545
+msgid "Added"
+msgstr "Ditambahkan"
+
+# auto-translated
+#: templates/singers.html:557
+msgid "Merge singers"
+msgstr "Gabungkan penyanyi"
+
+#: templates/singers.html:561
+msgid "Everything moves onto the name you keep."
+msgstr "Semuanya dipindahkan ke nama yang Anda pertahankan."
+
+#: templates/splash.html:24
 msgid "Connection lost. Is the server still running?"
 msgstr "Koneksi terputus. Apakah server masih berjalan?"
 
-#: templates/splash.html:24
+#: templates/splash.html:25
 msgid ""
-"This browser is not fully supported. You may experience streaming issues."
-" Please use Chrome/Safari/Firefox/Edge for best results."
+"This browser is not fully supported. You may experience streaming issues. "
+"Please use Chrome/Safari/Firefox/Edge for best results."
 msgstr ""
 "Browser ini tidak sepenuhnya didukung. Anda mungkin mengalami masalah "
-"streaming. Gunakan Chrome, Safari, Firefox, atau Edge untuk hasil "
-"terbaik."
+"streaming. Gunakan Chrome, Safari, Firefox, atau Edge untuk hasil terbaik."
 
 #. Label for the next song to be played in the queue.
-#: templates/splash.html:89
+#: templates/splash.html:103
 msgid "Up next:"
 msgstr "Selanjutnya:"
 
 #. Label for the next singer in the queue.
-#: templates/splash.html:96
+#: templates/splash.html:110
 msgid "Next singer:"
 msgstr "Penyanyi berikutnya:"
 
 #. The title of the score screen, telling the user their singing score
-#: templates/splash.html:118
+#: templates/splash.html:155
 msgid "Your Score"
 msgstr "Skor Anda"
 
+# auto-translated
 #. Prompt for interaction in order to enable video autoplay.
-#: templates/splash.html:132
-#, fuzzy
+#: templates/splash.html:169
 msgid ""
 "Due to limitations with browser permissions, you must interact\n"
-"      with the page once before it allows autoplay of videos. Pikaraoke "
-"will not\n"
+"      with the page once before it allows autoplay of videos. Pikaraoke will not\n"
 "      play otherwise. Click the button below to\n"
 "      <a onClick=\"handleConfirmation()\">confirm</a>."
 msgstr ""
-"Karena batasan izin browser, Anda harus berinteraksi sekali dengan "
-"halaman ini agar video bisa autoplay. Jika tidak, Pikaraoke tidak akan "
-"memutar. Klik tombol di bawah untuk mengonfirmasi."
+"Karena keterbatasan izin browser, Anda harus berinteraksi\n"
+"      dengan halaman satu kali sebelum mengizinkan pemutaran otomatis video. Pikaraoke tidak akan melakukannya\n"
+"      bermain sebaliknya. Klik tombol di bawah untuk\n"
+"      <a onClick=\"handleConfirmation()\">konfirmasi</a>."
 
 #. Button to confirm to enable video autoplay.
-#: templates/splash.html:145
+#: templates/splash.html:182
 msgid "Confirm"
 msgstr "Konfirmasi"
 
-#~ msgid "Add 3 random songs"
-#~ msgstr "Tambah 3 lagu acak"
+#. Generic error on an upload row when no specific reason came back.
+#: templates/upload.html:73
+msgid "Upload failed"
+msgstr "Pengunggahan gagal"
 
-#~ msgid ""
-#~ "Add <input id=\"randomNumberInput\" type=\"number\""
-#~ " value=\"3\" min=\"1\" max=\"100\" style=\"width:"
-#~ " 50px\" /> random songs"
-#~ msgstr ""
-#~ "Tambah <input id=\"randomNumberInput\" "
-#~ "type=\"number\" value=\"3\" min=\"1\" max=\"100\""
-#~ " style=\"width: 50px\" /> lagu acak"
+#. Error when an uploaded file is larger than the server accepts.
+#: templates/upload.html:100
+msgid "File is too large"
+msgstr "Berkas terlalu besar"
 
-#~ msgid "Sort by Date"
-#~ msgstr "Urutkan berdasarkan tanggal"
+# auto-translated
+#: templates/upload.html:169
+msgid "Back to Add New"
+msgstr "Kembali ke Tambahkan Baru"
 
-#~ msgid "Disable background music"
-#~ msgstr "Nonaktifkan musik latar belakang"
+#. Link on the upload page back to the Add New search page.
+#: templates/upload.html:170
+msgid "Back"
+msgstr "Kembali"
 
-#~ msgid "Disable admin mode: <a href=\"%(logout_url)s\">Log out</a>"
-#~ msgstr "Nonaktifkan mode admin: <a href=\"%(logout_url)s\">Keluar</a>"
+#. Subtitle under the Upload Files heading.
+#: templates/upload.html:176
+msgid "Add karaoke files from this device"
+msgstr "Tambahkan berkas karaoke dari perangkat ini"
 
-#~ msgid ""
-#~ "\n"
-#~ " Enable admin mode: <a href=\"%(login_url)s\">Log in</a>\n"
-#~ " "
-#~ msgstr ""
-#~ "\n"
-#~ " Aktifkan mode admin: <a href=\"%(login_url)s\">Masuk</a>\n"
-#~ " "
+#. Primary instruction in the drag-and-drop upload area.
+#: templates/upload.html:185
+msgid "Drag files here, or click to choose"
+msgstr "Seret berkas ke sini, atau klik untuk memilih"
 
-#~ msgid ""
-#~ "Add <input id=\"randomNumberInput\" pattern=\"\\d*\""
-#~ " maxlength=\"2\" value=\"3\" min=\"1\" max=\"99\""
-#~ " style=\"width: 40px\" /> random songs"
-#~ msgstr ""
-#~ "Tambah <input id=\"randomNumberInput\" "
-#~ "pattern=\"\\d*\" maxlength=\"2\" value=\"3\" "
-#~ "min=\"1\" max=\"99\" style=\"width: 40px\" />"
-#~ " lagu acak"
+#. Help text listing what can be uploaded. Drop each song with its companion
+#. file together.
+#: templates/upload.html:187
+msgid ""
+"Video files, zipped CDG, or a song with its .cdg or .ass (drop them "
+"together)"
+msgstr ""
+"Berkas video, CDG dalam zip, atau lagu dengan .cdg atau .ass-nya (seret "
+"bersamaan)"
 
-#~ msgid ""
-#~ "Add to queue\n"
-#~ " once downloaded"
-#~ msgstr ""
-#~ "Tambahkan ke antrian\n"
-#~ " setelah selesai diunduh"
+# auto-translated
+#. Heading of the panel showing which network the box is on now.
+#: templates/wifi.html:12
+msgid "Current network"
+msgstr "Jaringan saat ini"
 
-#~ msgid "Accept suggested name"
-#~ msgstr "Terima nama yang disarankan"
+#. Placeholder while the current network is being looked up.
+#: templates/wifi.html:18
+msgid "Checking…"
+msgstr "Memeriksa…"
 
-#~ msgid "Download started: %s. This may take a couple of minutes to complete."
-#~ msgstr ""
-#~ "Pengunduhan dimulai: %s. Proses ini "
-#~ "mungkin memakan waktu beberapa menit."
+#. Intro line above the hotspot name and password guests use to join.
+#: templates/wifi.html:22
+msgid "Guests join this network to sing:"
+msgstr "Tamu bergabung ke jaringan ini untuk bernyanyi:"
 
-#~ msgid "Song will be added to queue."
-#~ msgstr "Lagu akan ditambahkan ke antrian."
+#. Label before the hotspot's network name.
+#: templates/wifi.html:25
+msgid "Network"
+msgstr "Jaringan"
 
-#~ msgid "Song will appear in the \"available songs\" list."
-#~ msgstr "Lagu akan muncul di daftar \"lagu yang tersedia\"."
+#. Label of the editable field holding the password guests type to join the
+#. hotspot.
+#: templates/wifi.html:30
+msgid "Password guests type"
+msgstr "Kata sandi yang diketik tamu"
 
-#~ msgid "HIGH Score Phrases (score > 60)"
-#~ msgstr "Frasa untuk Skor TINGGI (skor > 60)"
+#. Hint under the hotspot password field.
+#: templates/wifi.html:41
+msgid "8 to 63 characters. Takes effect the next time the hotspot starts."
+msgstr "8 sampai 63 karakter. Berlaku saat hotspot dimulai berikutnya."
 
-#~ msgid ""
-#~ "Do you want to change the name "
-#~ "of the person using this device? "
-#~ "This will show up on queued songs."
-#~ " Current: %(currentUser)s"
-#~ msgstr ""
-#~ "Apakah Anda ingin mengganti nama pengguna perangkat ini?\n"
-#~ "Nama ini akan muncul di samping lagu yang diantrikan.\n"
-#~ "Nama saat ini: %(currentUser)s"
+#. Heading of the list of nearby Wi-Fi networks to join.
+#: templates/wifi.html:51
+msgid "Choose a network"
+msgstr "Pilih jaringan"
 
-#~ msgid ""
-#~ "* Videos are only transcoded when: "
-#~ "normalization is on, audio/video "
-#~ "synchronization not zero, a song is "
-#~ "transposed, playing a CDG/MOV/AVI/MKV file."
-#~ " Most unmodified MP4 files will not"
-#~ " need to be transcoded."
-#~ msgstr ""
-#~ "* Video hanya akan ditranscode ketika:\n"
-#~ "  • normalisasi volume aktif,\n"
-#~ "  • penyesuaian sinkronisasi audio/video bukan nol,\n"
-#~ "  • lagu sedang di-transpose,\n"
-#~ "  • memutar file CDG / MOV / AVI / MKV.\n"
-#~ "Sebagian besar file MP4 yang tidak "
-#~ "diubah biasanya tidak perlu ditranscode."
+#. Button that scans again for nearby networks.
+#: templates/wifi.html:55
+msgid "Rescan"
+msgstr "Pindai ulang"
 
-#~ msgid ""
-#~ "Add <input id=\"randomNumberInput\" class=\"input"
-#~ " mx-1\" pattern=\"\\d*\" maxlength=\"2\" "
-#~ "value=\"3\" min=\"1\" max=\"99\" style=\"width: "
-#~ "40px\" /> random songs"
-#~ msgstr ""
-#~ "Tambah <input id=\"randomNumberInput\" class=\"input"
-#~ " mx-1\" pattern=\"\\d*\" maxlength=\"2\" "
-#~ "value=\"3\" min=\"1\" max=\"99\" style=\"width: "
-#~ "40px\" /> lagu acak"
+#. Heading of the list of remembered networks that rejoin without a password.
+#: templates/wifi.html:65
+msgid "Saved networks"
+msgstr "Jaringan tersimpan"
 
-#~ msgid "CPU: %(cpu)s"
-#~ msgstr "CPU: %(cpu)s"
+#. Heading of the form that joins the chosen or typed network.
+#. Button that starts joining the chosen network.
+#: templates/wifi.html:75 templates/wifi.html:106
+msgid "Connect"
+msgstr "Sambungkan"
 
-#~ msgid "Disk Usage: %(disk)s"
-#~ msgstr "Penggunaan Disk: %(disk)s"
+# auto-translated
+#. Label of the field holding the network name to join.
+#: templates/wifi.html:80
+msgid "Network name"
+msgstr "Nama jaringan"
 
-#~ msgid "Memory: %(memory)s"
-#~ msgstr "Memori: %(memory)s"
+#. Hint under the network-name field, for networks that do not appear in a
+#. scan.
+#: templates/wifi.html:85
+msgid "For a hidden network, or a phone's hotspot you are about to switch on."
+msgstr ""
+"Untuk jaringan tersembunyi, atau hotspot ponsel yang akan Anda nyalakan."
 
-#~ msgid "Error: No song specified!"
-#~ msgstr "Gagal: tidak ada lagu yang dipilih!"
+#. Warning shown before connecting, explaining the hotspot drops when the box
+#. switches networks.
+#: templates/wifi.html:101
+msgid ""
+"Connecting moves PiKaraoke onto this network. Every phone on the hotspot, "
+"including this one, will disconnect. Watch the TV to see what happens."
+msgstr ""
+"Menyambung akan memindahkan PiKaraoke ke jaringan ini. Semua ponsel di "
+"hotspot, termasuk ini, akan terputus. Perhatikan TV untuk melihat yang "
+"terjadi."
 
-#~ msgid "File not found."
-#~ msgstr "File tidak ditemukan."
+#: templates/wifi.html:127
+msgid "Connected to"
+msgstr "Tersambung ke"
 
-#~ msgid ""
-#~ "*You may need to refresh the "
-#~ "splash screen for these changes to "
-#~ "take effect."
-#~ msgstr ""
-#~ "*Anda mungkin perlu menyegarkan layar "
-#~ "pembuka agar perubahan ini berlaku."
+#: templates/wifi.html:128
+msgid "Connected by Ethernet"
+msgstr "Tersambung melalui Ethernet"
 
-#~ msgid "Click dropdown to show more results"
-#~ msgstr "Klik dropdown untuk melihat hasil lainnya"
+#: templates/wifi.html:129
+msgid "Connected by Ethernet, Wi-Fi also on:"
+msgstr "Tersambung melalui Ethernet, Wi-Fi juga aktif:"
 
-#~ msgid "Link:"
-#~ msgstr "Tautan:"
+#: templates/wifi.html:130
+msgid "Broadcasting the hotspot"
+msgstr "Menyiarkan hotspot"
 
+#: templates/wifi.html:131
+msgid "Not connected to any network."
+msgstr "Tidak tersambung ke jaringan mana pun."
+
+#: templates/wifi.html:132
+msgid "Scanning for networks…"
+msgstr "Memindai jaringan…"
+
+#: templates/wifi.html:133
+msgid "No networks found. Try Rescan."
+msgstr "Tidak ada jaringan ditemukan. Coba Pindai ulang."
+
+#: templates/wifi.html:134
+msgid "Secured"
+msgstr "Terproteksi"
+
+# auto-translated
+#: templates/wifi.html:135
+msgid "Saved - no password needed"
+msgstr "Tersimpan — tidak perlu kata sandi"
+
+#: templates/wifi.html:136
+msgid "Switching network. Watch the TV to see what happens."
+msgstr "Mengganti jaringan. Perhatikan TV untuk melihat yang terjadi."
+
+#: templates/wifi.html:137
+msgid "Enter or choose a network name first."
+msgstr "Masukkan atau pilih nama jaringan terlebih dahulu."
+
+#: templates/wifi.html:138
+msgid "This network is secured. Type its password to join."
+msgstr "Jaringan ini terproteksi. Ketik kata sandinya untuk bergabung."
+
+#: templates/wifi.html:139
+msgid "Switch network?"
+msgstr "Ganti jaringan?"
+
+#: templates/wifi.html:140
+#, python-brace-format
+msgid ""
+"PiKaraoke will join \"{network}\". Every phone on the hotspot, including "
+"this one, will disconnect. Watch the TV to see what happens."
+msgstr ""
+"PiKaraoke akan bergabung ke \"{network}\". Semua ponsel di hotspot, termasuk"
+" ini, akan terputus. Perhatikan TV untuk melihat yang terjadi."
+
+#: templates/wifi.html:141
+msgid "Switch"
+msgstr "Ganti"
+
+#: templates/wifi.html:142
+msgid "Could not reach PiKaraoke to switch networks."
+msgstr "Tidak dapat menghubungi PiKaraoke untuk mengganti jaringan."

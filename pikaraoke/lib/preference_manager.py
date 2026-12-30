@@ -23,6 +23,7 @@ class PreferenceManager:
     # Default values for all user preferences (single source of truth)
     DEFAULTS = {
         "hide_url": False,
+        "hide_qr_code": False,
         "hide_notifications": False,
         "high_quality": False,
         "splash_delay": 2,
@@ -31,20 +32,41 @@ class PreferenceManager:
         "complete_transcode_before_play": False,
         "buffer_size": 150,
         "hide_overlay": False,
+        "keep_awake": False,
         "screensaver_timeout": 300,
         "disable_bg_music": False,
         "bg_music_volume": 0.3,
         "disable_bg_video": False,
+        "enable_phone_video": False,
+        "max_phone_watchers": 3,
         "disable_score": False,
+        "autoplay": True,
         "limit_user_songs_by": 0,
         "enable_fair_queue": False,
         "cdg_pixel_scaling": False,
+        "require_singer_password": False,
         "avsync": 0,
+        "cdg_background": False,
         "browse_results_per_page": 100,
         "low_score_phrases": "",
         "mid_score_phrases": "",
         "high_score_phrases": "",
         "show_splash_clock": False,
+        "hide_session_name": False,
+        "hide_logo": False,
+        "splash_scale": 1.0,
+        "mic_settings": "{}",
+        "enable_title_tidy": False,
+        "enable_folder_browsing": False,
+        "metadata_provider": "itunes",
+        "itunes_search_country": "US",
+        "suggestion_name_order": "artist_title",
+        "enable_autorename_downloads": False,
+        # Empty means the default location beside the database; set by
+        # --backup-path and shown read-only, as a launch-set location.
+        "backup_path": "",
+        "backup_on_startup": True,
+        "keep_backups": 10,
     }
 
     def __init__(self, config_file_path: str = "config.ini", target: object | None = None) -> None:
@@ -67,6 +89,11 @@ class PreferenceManager:
         else:
             self.config_file_path = config_file_path
 
+        # Read once, silently ignoring a missing file. This is the only instance,
+        # in one process, and every write goes through set() or clear(), which
+        # keep _config_obj current without going back to disk.
+        self._config_obj.read(self.config_file_path, encoding="utf-8")
+
         logging.debug(f"Using config file: {self.config_file_path}")
 
     def _migrate_legacy_config(self) -> None:
@@ -87,9 +114,6 @@ class PreferenceManager:
         self, preference: str, default_value: Any = None, section: str = "USERPREFERENCES"
     ) -> Any:
         """Get a preference value, auto-converting to bool/int/float."""
-        # Silently ignores missing files
-        self._config_obj.read(self.config_file_path, encoding="utf-8")
-
         if not self._config_obj.has_section(section):
             return default_value
 
@@ -124,8 +148,8 @@ class PreferenceManager:
             with open(self.config_file_path, "w", encoding="utf-8") as conf:
                 self._config_obj.write(conf)
 
-            # Auto-sync target object if registered
-            if self._target is not None:
+            # Only user preferences map to attributes; other sections would invent them.
+            if self._target is not None and section == "USERPREFERENCES":
                 default = self.DEFAULTS.get(preference)
                 typed_val = str(val) if isinstance(default, str) else self._convert_value(val)
                 setattr(self._target, preference, typed_val)

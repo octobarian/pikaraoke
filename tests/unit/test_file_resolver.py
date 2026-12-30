@@ -9,6 +9,7 @@ import pytest
 from pikaraoke.lib.file_resolver import (
     FileResolver,
     create_tmp_dir,
+    delete_stream_files,
     delete_tmp_dir,
     get_tmp_dir,
     is_cdg_file,
@@ -195,6 +196,71 @@ class TestDeleteTmpDir:
             delete_tmp_dir()  # Should not raise
 
 
+class TestDeleteStreamFiles:
+    """Tests for delete_stream_files."""
+
+    def test_leaves_another_streams_files(self, tmp_path):
+        """A song ending must not delete a concurrently starting song's files."""
+        ending = "111"
+        starting = "222"
+        (tmp_path / f"{ending}.m3u8").write_text("old")
+        (tmp_path / f"{ending}_segment_000.m4s").write_text("old")
+        (tmp_path / f"{starting}.m3u8").write_text("new")
+        (tmp_path / f"{starting}_init.mp4").write_text("new")
+
+        with patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value=str(tmp_path)):
+            delete_stream_files(ending)
+
+        assert not (tmp_path / f"{ending}.m3u8").exists()
+        assert not (tmp_path / f"{ending}_segment_000.m4s").exists()
+        assert (tmp_path / f"{starting}.m3u8").exists()
+        assert (tmp_path / f"{starting}_init.mp4").exists()
+
+    def test_leaves_a_longer_uid_that_contains_this_one(self, tmp_path):
+        """A uid matches on its boundary, not as a bare substring of a longer uid."""
+        ending = "12"
+        longer = "123"
+        (tmp_path / f"{ending}.m3u8").write_text("old")
+        (tmp_path / f"{longer}.m3u8").write_text("keep")
+        (tmp_path / f"{longer}_init.mp4").write_text("keep")
+
+        with patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value=str(tmp_path)):
+            delete_stream_files(ending)
+
+        assert not (tmp_path / f"{ending}.m3u8").exists()
+        assert (tmp_path / f"{longer}.m3u8").exists()
+        assert (tmp_path / f"{longer}_init.mp4").exists()
+
+    def test_removes_the_streams_extraction_dir(self, tmp_path):
+        """A zipped-CDG song's uid-scoped extraction dir is cleaned, not just files."""
+        uid = "456"
+        extracted = tmp_path / f"{uid}_extracted"
+        extracted.mkdir()
+        (extracted / "track.mp3").write_text("x")
+        (extracted / "track.cdg").write_text("x")
+        (tmp_path / f"{uid}.m3u8").write_text("x")
+
+        with patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value=str(tmp_path)):
+            delete_stream_files(uid)
+
+        assert not extracted.exists()
+        assert not (tmp_path / f"{uid}.m3u8").exists()
+
+    def test_none_uid_is_noop(self, tmp_path):
+        """A missing uid deletes nothing rather than guessing."""
+        (tmp_path / "333.m3u8").write_text("keep")
+        with patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value=str(tmp_path)):
+            delete_stream_files(None)
+        assert (tmp_path / "333.m3u8").exists()
+
+    def test_handles_nonexistent_dir(self, tmp_path):
+        """Deleting from a dir that isn't there does not raise."""
+        with patch(
+            "pikaraoke.lib.file_resolver.get_tmp_dir", return_value=str(tmp_path / "nonexistent")
+        ):
+            delete_stream_files("123")  # Should not raise
+
+
 class TestFileResolverInit:
     """Tests for FileResolver initialization."""
 
@@ -240,6 +306,39 @@ class TestFileResolverInit:
 
         assert "_segment_" in fr.segment_pattern
         assert "_init.mp4" in fr.init_filename
+
+    @patch("pikaraoke.lib.file_resolver.get_media_duration")
+    @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
+    @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
+    def test_known_duration_skips_probe_for_video(
+        self, mock_tmp, mock_create, mock_duration, tmp_path
+    ):
+        """A recorded duration skips the probe for a replay, kept unrounded."""
+        test_file = tmp_path / "song.mp4"
+        test_file.touch()
+
+        fr = FileResolver(str(test_file), known_duration=200.4)
+
+        mock_duration.assert_not_called()
+        assert fr.duration == 200.4
+
+    @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180)
+    @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
+    @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
+    def test_known_duration_skips_probe_for_cdg(
+        self, mock_tmp, mock_create, mock_duration, tmp_path
+    ):
+        """CDG reuses the stored duration too, unrounded: the -t trim needs the
+        exact length, and the stored value is it, so no fresh probe is needed."""
+        mp3_file = tmp_path / "song.mp3"
+        cdg_file = tmp_path / "song.cdg"
+        mp3_file.touch()
+        cdg_file.touch()
+
+        fr = FileResolver(str(mp3_file), known_duration=180.4)
+
+        mock_duration.assert_not_called()
+        assert fr.duration == 180.4
 
 
 class TestFileResolverHandleAegissubSubtitle:
@@ -318,14 +417,54 @@ class TestFileResolverHandleMp3Cdg:
 
         assert fr.cdg_file_path.casefold() == str(cdg_file).casefold()
 
+    @patch("pikaraoke.lib.file_resolver.decode_mcg", return_value=b"cdg stream")
+    @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180)
+    @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
+    @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
+    def test_decodes_mcg_when_no_cdg(
+        self, mock_tmp, mock_create, mock_duration, mock_decode, tmp_path
+    ):
+        """Test that a CAVS .mcg is decoded in memory instead of written to disk."""
+        mp3_file = tmp_path / "song.mp3"
+        mcg_file = tmp_path / "song.MCG"
+        mp3_file.touch()
+        mcg_file.touch()
+
+        fr = FileResolver(str(mp3_file))
+
+        assert fr.file_path == str(mp3_file)
+        assert fr.cdg_file_path is None
+        assert fr.cdg_stream == b"cdg stream"
+        assert mock_decode.call_args.args[0].casefold() == str(mcg_file).casefold()
+
+    @patch("pikaraoke.lib.file_resolver.decode_mcg")
+    @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180)
+    @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
+    @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
+    def test_prefers_cdg_over_mcg(
+        self, mock_tmp, mock_create, mock_duration, mock_decode, tmp_path
+    ):
+        """Test that an existing .cdg is used without converting the .mcg."""
+        mp3_file = tmp_path / "song.mp3"
+        cdg_file = tmp_path / "song.cdg"
+        mp3_file.touch()
+        cdg_file.touch()
+        (tmp_path / "song.mcg").touch()
+
+        fr = FileResolver(str(mp3_file))
+
+        assert fr.cdg_file_path == str(cdg_file)
+        assert fr.cdg_stream is None
+        mock_decode.assert_not_called()
+
     @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
     @patch("pikaraoke.lib.file_resolver.get_tmp_dir", return_value="/tmp/12345")
     def test_raises_when_no_cdg(self, mock_tmp, mock_create, tmp_path):
-        """Test that exception is raised when no CDG file exists."""
+        """Test that exception is raised when no CDG or MCG file exists."""
         mp3_file = tmp_path / "song.mp3"
         mp3_file.touch()
 
-        with pytest.raises(Exception, match="No matching .cdg file found"):
+        with pytest.raises(Exception, match="No matching .cdg or .mcg file found"):
             FileResolver(str(mp3_file))
 
 
@@ -335,10 +474,9 @@ class TestFileResolverHandleZippedCdg:
     @patch("pikaraoke.lib.file_resolver.get_media_duration", return_value=180)
     @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
     def test_extracts_valid_zip(self, mock_create, mock_duration, tmp_path):
-        """Test extracting valid CDG zip file."""
+        """Test extracting valid CDG zip into a uid-scoped directory."""
         # Create a valid CDG zip
         zip_path = tmp_path / "song.zip"
-        extracted_dir = tmp_path / "extracted"
 
         with zipfile.ZipFile(zip_path, "w") as zf:
             zf.writestr("track.mp3", b"fake mp3 data")
@@ -351,6 +489,8 @@ class TestFileResolverHandleZippedCdg:
         assert "track.mp3" in fr.file_path
         assert fr.cdg_file_path is not None
         assert "track.cdg" in fr.cdg_file_path
+        # Extraction is scoped to the stream, so scoped cleanup removes it.
+        assert f"{fr.stream_uid}_extracted" in fr.file_path
 
     @patch("pikaraoke.lib.file_resolver.create_tmp_dir")
     def test_raises_when_zip_missing_cdg(self, mock_create, tmp_path):
