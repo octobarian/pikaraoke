@@ -231,11 +231,13 @@ def build_ytdl_download_command(
     # Every fallback needs acodec!=none: a video-only format otherwise satisfies
     # best[...], downloads, exits 0, then fails at -map 0:a -- a "successful"
     # download that cannot play. The bare +bestaudio pair covers opus-in-webm-only.
+    # Prefer H.264/AAC at <=30fps so the Pi browser gets a decodable stream.
+    # Do not fall back to arbitrary codecs (AV1/VP9/HEVC) or video-only streams.
     file_quality = (
-        f"bestvideo[vcodec^=avc1][height<={height}]+bestaudio[ext!=webm]"
+        f"bestvideo[vcodec^=avc1][height<={height}][fps<=30]+bestaudio[ext=m4a]"
+        f"/bestvideo[vcodec^=avc1][height<={height}]+bestaudio[ext=m4a]"
+        f"/bestvideo[vcodec^=avc1][height<={height}][fps<=30]+bestaudio"
         f"/bestvideo[vcodec^=avc1][height<={height}]+bestaudio"
-        f"/best[ext!=webm][height<={height}][acodec!=none]"
-        "/best[ext!=webm][acodec!=none]"
     )
     args = [
         "-f",
@@ -255,6 +257,8 @@ def build_ytdl_download_command(
         dl_path,
         "-S",
         "vcodec:h264",
+        "--merge-output-format",
+        "mp4",
     ]
     cmd = ytdlp_command() + args + _js_runtime_args()
     if youtubedl_proxy:

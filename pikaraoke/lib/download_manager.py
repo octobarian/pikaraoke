@@ -105,7 +105,7 @@ def _use_spare_capacity(process: subprocess.Popen) -> None:
             child.nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
             child.ionice(psutil.IOPRIO_VERYLOW)
         else:
-            child.nice(10)
+            child.nice(19)
             # macOS has no ionice at all, hence AttributeError below.
             child.ionice(psutil.IOPRIO_CLASS_IDLE)
     except (psutil.Error, AttributeError, NotImplementedError, OSError) as e:

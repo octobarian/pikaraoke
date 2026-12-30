@@ -9,7 +9,7 @@ import zipfile
 from sys import maxsize
 
 from pikaraoke.lib.ffmpeg import get_media_duration
-from pikaraoke.lib.get_platform import get_platform
+from pikaraoke.lib.get_platform import get_data_directory, get_platform, is_raspberry_pi
 from pikaraoke.lib.mcg import decode_mcg
 
 
@@ -20,7 +20,16 @@ def get_tmp_dir() -> str:
         Path to the process-specific temporary directory.
     """
     pid = os.getpid()  # for scoping tmp directories to this process
-    tmp_dir = os.path.join(tempfile.gettempdir(), f"{pid}")
+    # PIKARAOKE_TMP_DIR lets an operator put streams on a chosen filesystem.
+    # On a Pi, /tmp is commonly tmpfs in RAM; a full HLS stream there can OOM
+    # the whole host, so default to the data directory on real storage instead.
+    base_dir = os.environ.get("PIKARAOKE_TMP_DIR")
+    if not base_dir:
+        if is_raspberry_pi():
+            base_dir = os.path.join(get_data_directory(), "tmp")
+        else:
+            base_dir = tempfile.gettempdir()
+    tmp_dir = os.path.join(base_dir, f"{pid}")
     return tmp_dir
 
 

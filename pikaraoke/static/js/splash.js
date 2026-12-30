@@ -17,6 +17,10 @@ let currentVideoUrl = null;
 let currentSubtitleUrl = null;
 let subtitleEnginePromise = null;
 let hlsInstance = null;
+let hlsErrorRecoveryAttempts = 0;
+let lastVideoPosition = -1;
+let lastVideoProgressAt = Date.now();
+const VIDEO_STALL_TIMEOUT_MS = 15000;
 let idleTime = 0;
 let screensaverTimeoutSeconds = PikaraokeConfig.screensaverTimeout;
 let bg_playlist = [];
@@ -119,12 +123,17 @@ const handleConfirmation = () => {
 };
 
 const hideVideo = () => {
+  const video = getVideoPlayer();
+  if (video) video.style.visibility = "hidden";
   $("#video-container").hide();
 }
 
 const stopVideoPlayback = () => {
   currentVideoUrl = null;
   currentPlaybackId = null;
+  hlsErrorRecoveryAttempts = 0;
+  lastVideoPosition = -1;
+  lastVideoProgressAt = Date.now();
   if (hlsInstance) {
     hlsInstance.destroy();
     hlsInstance = null;
@@ -516,6 +525,9 @@ const handleNowPlayingUpdate = (np) => {
 
   if (np.now_playing_url && np.now_playing_url !== currentVideoUrl) {
     currentVideoUrl = np.now_playing_url;
+    hlsErrorRecoveryAttempts = 0;
+    lastVideoPosition = -1;
+    lastVideoProgressAt = Date.now();
     const streamUrl = np.now_playing_url;
     // Cancel a skip's volume fade, or its callback pauses and hides the song
     // now taking this element.
@@ -546,6 +558,20 @@ const handleNowPlayingUpdate = (np) => {
       } else {
         if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
         hlsInstance = new Hls({ startPosition: resumeAt });
+        hlsInstance.on(Hls.Events.ERROR, (event, data) => {
+          if (!data.fatal || currentVideoUrl !== streamUrl) return;
+          console.error('HLS fatal error:', data);
+          if (hlsErrorRecoveryAttempts < 2) {
+            hlsErrorRecoveryAttempts += 1;
+            if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              hlsInstance.recoverMediaError();
+            } else {
+              hlsInstance.startLoad();
+            }
+            return;
+          }
+          endSong("playback error");
+        });
         hlsInstance.loadSource(streamUrl);
         hlsInstance.attachMedia(video);
       }
@@ -574,6 +600,7 @@ const handleNowPlayingUpdate = (np) => {
       // layer than the background, so showing it before the fade clears would
       // hide the background fading out beneath it.
       $("#video-container").show();
+      video.style.visibility = "visible";
       video.play().catch(err => {
         console.error('Play failed:', err);
         // Retry once if it was an autoplay block
@@ -677,6 +704,21 @@ const setupVideoPlayer = () => {
     if (isMediaPlaying(video)) {
       socket.emit("playback_position", video.currentTime, currentPlaybackId);
     }
+    if (!currentVideoUrl) return;
+    const now = Date.now();
+    if (video.paused || video.ended || video.seeking) {
+      lastVideoProgressAt = now;
+      return;
+    }
+    if (Math.abs(video.currentTime - lastVideoPosition) > 0.05) {
+      lastVideoPosition = video.currentTime;
+      lastVideoProgressAt = now;
+      return;
+    }
+    if (video.readyState >= 2 && now - lastVideoProgressAt > VIDEO_STALL_TIMEOUT_MS) {
+      console.error('Video stalled at', video.currentTime);
+      endSong("playback stalled");
+    }
   }, 1000);
 
   video.addEventListener("ended", () => { endSong("complete", true); });
@@ -686,7 +728,7 @@ const setupVideoPlayer = () => {
     if (currentVideoUrl) $("#current").text(formatTime(video.currentTime));
   });
   $("#video source")[0].addEventListener("error", (e) => {
-    if (isMediaPlaying(video)) {
+    if (currentVideoUrl) {
       endSong("error while playing");
     }
   });

@@ -124,8 +124,9 @@ class TestBuildFfmpegCmdCdg:
         assert "-hls_time 3" in graph
         assert "-force_key_frames expr:gte(t,n_forced*3)" in graph
 
+    @patch("pikaraoke.lib.ffmpeg.is_safe_for_direct_play", return_value=True)
     @patch("pikaraoke.lib.ffmpeg.supports_hardware_h264_encoding", return_value=False)
-    def test_hls_omits_forced_keyframes_for_a_copied_stream(self, mock_hw):
+    def test_hls_omits_forced_keyframes_for_a_copied_stream(self, mock_hw, mock_safe):
         """A direct-play .mp4 copies its video, so there is no encoder to force
         keyframes on; the flag is omitted rather than passed and ignored."""
         fr = self._fr()
@@ -209,12 +210,14 @@ class TestSupportsHardwareH264Encoding:
             assert supports_hardware_h264_encoding() is False
 
     def test_arm_with_encoder(self):
-        """Test ARM with h264_v4l2m2m available."""
+        """Test ARM with h264_v4l2m2m available and smoke test passing."""
         mock_result = MagicMock()
         mock_result.stdout = b"h264_v4l2m2m encoder available"
+        smoke = MagicMock()
+        smoke.returncode = 0
 
         with patch("platform.machine", return_value="aarch64"):
-            with patch("subprocess.run", return_value=mock_result):
+            with patch("subprocess.run", side_effect=[mock_result, smoke]):
                 assert supports_hardware_h264_encoding() is True
 
     def test_arm_without_encoder(self):
@@ -230,6 +233,16 @@ class TestSupportsHardwareH264Encoding:
         """Test ARM when FFmpeg is not installed."""
         with patch("platform.machine", return_value="aarch64"):
             with patch("subprocess.run", side_effect=FileNotFoundError):
+                assert supports_hardware_h264_encoding() is False
+
+    def test_arm_smoke_test_failure_falls_back(self):
+        """A listed encoder that fails a tiny encode must not be used."""
+        mock_result = MagicMock()
+        mock_result.stdout = b"... h264_v4l2m2m ..."
+        smoke = MagicMock()
+        smoke.returncode = 1
+        with patch("platform.machine", return_value="aarch64"):
+            with patch("subprocess.run", side_effect=[mock_result, smoke]):
                 assert supports_hardware_h264_encoding() is False
 
 

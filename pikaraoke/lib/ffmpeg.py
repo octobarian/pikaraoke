@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import platform
 import subprocess
@@ -10,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 import ffmpeg
 
-from pikaraoke.lib.get_platform import is_running_in_docker
+from pikaraoke.lib.get_platform import is_raspberry_pi, is_running_in_docker
 
 if TYPE_CHECKING:
     from pikaraoke.lib.file_resolver import FileResolver
@@ -38,6 +39,90 @@ def get_media_duration(file_path: str) -> float | None:
         return None
     logging.debug("Duration probe of %s took %.0f ms", file_path, (time.monotonic() - start) * 1000)
     return duration
+
+
+def _parse_fps(value: str | None) -> float | None:
+    """Parse an ffprobe frame-rate rational such as '30000/1001'."""
+    if not value:
+        return None
+    try:
+        num, den = value.split("/", 1)
+        return float(num) / float(den) if float(den) else None
+    except (ValueError, ZeroDivisionError):
+        try:
+            return float(value)
+        except ValueError:
+            return None
+
+
+def get_video_stream_info(file_path: str) -> dict[str, Any] | None:
+    """Probe the first video stream for playback compatibility checks."""
+    if not file_path or file_path.startswith("-"):
+        return None
+    try:
+        result = subprocess.run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=codec_name,profile,level,pix_fmt,width,height,avg_frame_rate,r_frame_rate,bit_rate",
+                "-of",
+                "json",
+                file_path,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode != 0:
+            return None
+        streams = json.loads(result.stdout).get("streams") or []
+        return streams[0] if streams else None
+    except (OSError, subprocess.SubprocessError, ValueError, json.JSONDecodeError):
+        logging.debug("Video probe failed for %s", file_path)
+        return None
+
+
+def is_safe_for_direct_play(file_path: str) -> bool:
+    """Whether a file is safe for browser direct-play on low-powered hosts.
+
+    Chromium on a Pi software-decodes or relies on a narrow hardware H.264
+    decoder. Anything outside 8-bit H.264 up to 1080p/30fps can stutter or
+    wedge the decoder; those files are transcoded instead of copied.
+    """
+    info = get_video_stream_info(file_path)
+    if not info:
+        return False
+    if str(info.get("codec_name", "")).lower() != "h264":
+        return False
+    pix_fmt = str(info.get("pix_fmt", "")).lower()
+    if pix_fmt not in ("yuv420p", "yuvj420p"):
+        return False
+    profile = str(info.get("profile", "")).lower()
+    if not any(allowed in profile for allowed in ("baseline", "main", "high")):
+        return False
+    if "10" in profile or "4:4:4" in profile or "4:2:2" in profile:
+        return False
+    level = info.get("level")
+    if isinstance(level, (int, float)) and level and level > 42:
+        return False
+    width = int(info.get("width") or 0)
+    height = int(info.get("height") or 0)
+    if width > 1920 or height > 1080:
+        return False
+    fps = _parse_fps(info.get("avg_frame_rate")) or _parse_fps(info.get("r_frame_rate"))
+    if fps and fps > 30.5:
+        return False
+    try:
+        bitrate = int(info.get("bit_rate") or 0)
+    except (TypeError, ValueError):
+        bitrate = 0
+    if bitrate > 6_000_000:
+        return False
+    return True
 
 
 def _cdg_background_input(path: str, is_image: bool) -> Any:
@@ -126,18 +211,21 @@ def build_ffmpeg_cmd(
     using_hardware_encoder = supports_hardware_h264_encoding()
     default_vcodec = "h264_v4l2m2m" if using_hardware_encoder else "libx264"
 
-    # CDG always needs encoding; MP4 can copy video stream (already H.264 compatible)
-    # WEBM uses VP8/VP9 which must be transcoded to H.264 for fMP4 containers
+    # CDG always needs encoding. MP4 may be copied only when it is a Pi-safe
+    # H.264 stream; hostile codecs/profiles (HEVC, AV1, 10-bit, high fps/bitrate)
+    # are transcoded instead of being handed to the browser decoder.
     if is_cdg:
         vcodec = "libx264"
+    elif fr.file_extension == ".mp4" and is_safe_for_direct_play(fr.file_path):
+        vcodec = "copy"
     else:
-        vcodec = "copy" if fr.file_extension == ".mp4" else default_vcodec
+        vcodec = default_vcodec
 
-    # Optimize bitrate: CDG is simple graphics (500k), video files need more
-    # Pi 3B+ struggles with 5M in real-time, 2M provides better stability
+    # Optimize bitrate: CDG is simple graphics (500k), video files need more.
+    # Keep Pi output at 2M and cap spikes with maxrate/bufsize below.
     if is_cdg and not is_cdg_composite:
         vbitrate = "500k"
-    elif using_hardware_encoder:
+    elif using_hardware_encoder or is_raspberry_pi():
         vbitrate = "2M"
     else:
         vbitrate = "5M"
@@ -146,11 +234,11 @@ def build_ffmpeg_cmd(
     # CDG always re-encodes audio for compatibility
     acodec = "aac" if is_cdg or is_transposed or normalize_audio or avsync != 0 else "copy"
 
-    # For container formats with VFR or timestamp issues, use genpts
-    if fr.file_extension in [".webm", ".avi", ".mov", ".mkv"]:
-        input = ffmpeg.input(fr.file_path, **{"fflags": "+genpts"})
-    else:
+    # Generate timestamps for container/codec combinations with VFR or bad pts.
+    if is_cdg:
         input = ffmpeg.input(fr.file_path)
+    else:
+        input = ffmpeg.input(fr.file_path, **{"fflags": "+genpts"})
     audio = input.audio
 
     # Audio sync adjustment: delay or trim
@@ -198,9 +286,25 @@ def build_ffmpeg_cmd(
     # Trim the padded output back to the audio. fr.duration is the exact probed
     # length (reused from the stored value on a replay, so no re-probe), and
     # avsync shifts the audio after the probe, so fold it into the cut.
-    cdg_opts: dict[str, Any] = {"pix_fmt": "yuv420p"}
+    cdg_opts: dict[str, Any] = {}
+    if vcodec != "copy":
+        cdg_opts["pix_fmt"] = "yuv420p"
     if is_cdg and fr.duration:
         cdg_opts["t"] = fr.duration + avsync
+
+    encode_opts: dict[str, Any] = {}
+    if vcodec != "copy":
+        encode_opts["preset"] = "ultrafast"
+        if vcodec != "h264_v4l2m2m":
+            encode_opts["profile:v"] = "main"
+        if not is_cdg:
+            encode_opts.update(
+                {
+                    "maxrate": vbitrate,
+                    "bufsize": "4M",
+                    "g": 60,
+                }
+            )
 
     # Build output based on format
     if force_mp4_encoding:
@@ -213,12 +317,12 @@ def build_ffmpeg_cmd(
             fr.output_file,
             vcodec=vcodec,
             acodec=acodec,
-            preset="ultrafast",
             listen=1,
             f="mp4",
             video_bitrate=vbitrate,
             movflags=movflags,
-            **(cdg_opts if is_cdg else {}),
+            **(encode_opts if vcodec != "copy" else {}),
+            **cdg_opts,
         )
     else:
         # HLS format with fMP4 segments
@@ -247,7 +351,6 @@ def build_ffmpeg_cmd(
             audio_bitrate="192k",
             ac=2,  # Force stereo
             ar=48000,  # Standard sample rate
-            preset="ultrafast",
             f="hls",
             hls_time=hls_segment_seconds,
             hls_list_size=0,
@@ -256,7 +359,8 @@ def build_ffmpeg_cmd(
             hls_fmp4_init_filename=fr.init_filename,
             hls_segment_filename=fr.segment_pattern,
             video_bitrate=vbitrate,
-            **(cdg_opts if is_cdg else {}),
+            **(encode_opts if vcodec != "copy" else {}),
+            **cdg_opts,
             **extra_opts,
         )
 
@@ -334,12 +438,40 @@ def supports_hardware_h264_encoding() -> bool:
         return False
 
     has_encoder = "h264_v4l2m2m" in codecs.stdout.decode()
-    if has_encoder:
-        logging.info("ARM platform detected, using h264_v4l2m2m hardware encoder")
-    else:
+    if not has_encoder:
         logging.debug("ARM platform but h264_v4l2m2m not available")
+        return False
 
-    return has_encoder
+    # Codec listing is not proof that the V4L2 M2M device works. A broken
+    # driver can stall or wedge the Pi, so run a tiny smoke encode first.
+    try:
+        smoke = subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=black:s=64x64:d=0.1",
+                "-c:v",
+                "h264_v4l2m2m",
+                "-f",
+                "null",
+                "-",
+            ],
+            capture_output=True,
+            timeout=5,
+        )
+        if smoke.returncode != 0:
+            logging.warning("h264_v4l2m2m smoke test failed; using software encoder")
+            return False
+    except (OSError, subprocess.SubprocessError) as e:
+        logging.warning(f"h264_v4l2m2m smoke test failed: {e}")
+        return False
+
+    logging.info("ARM platform detected, using h264_v4l2m2m hardware encoder")
+    return True
 
 
 def is_ffmpeg_installed() -> bool:

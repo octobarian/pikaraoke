@@ -8,6 +8,8 @@ import time
 import webbrowser
 from typing import TYPE_CHECKING
 
+from gevent import Greenlet, spawn, sleep as gevent_sleep
+
 from pikaraoke.lib.get_platform import (
     get_data_directory,
     is_linux,
@@ -36,6 +38,8 @@ class Browser:
         self.window_size = window_size
         self.external_monitor = external_monitor
         self.browser_process: subprocess.Popen | None = None
+        self._closed = False
+        self._monitor: Greenlet | None = None
         self.browser_profile_dir = os.path.join(get_data_directory(), "browser_profile")
         # Loopback literal, not localhost (which can resolve to ::1, unserved by the
         # IPv4 bind), so the window survives an address change.
@@ -50,6 +54,8 @@ class Browser:
         on Windows, Linux, and macOS.
         """
         logging.debug(f"Launching splash screen: {self.splash_url}")
+        if self._closed:
+            return None
 
         ozone_platform = self._configure_ssh_display()
 
@@ -156,6 +162,7 @@ class Browser:
             logging.debug(f"Browser command: {' '.join(cmd)}")
             try:
                 self.browser_process = subprocess.Popen(cmd, stdout=stdout_dest, stderr=stderr_dest)
+                self._start_monitor()
             except OSError as e:
                 logging.error(f"Failed to launch browser subprocess: {e}")
         else:
@@ -214,8 +221,34 @@ class Browser:
             None,
         )
 
+    def _start_monitor(self) -> None:
+        """Supervise the kiosk browser and relaunch it if it dies."""
+        if self._monitor is not None:
+            return
+
+        def watch() -> None:
+            delay = 2
+            while not self._closed:
+                gevent_sleep(delay)
+                if self._closed:
+                    return
+                proc = self.browser_process
+                if proc is not None and proc.poll() is not None:
+                    logging.warning(f"Splash browser exited (code {proc.returncode}); relaunching")
+                    self.browser_process = None
+                    self.launch_splash_screen()
+                    delay = min(delay * 2, 30)
+                else:
+                    delay = 2
+
+        self._monitor = spawn(watch)
+
     def close(self):
         """Close the browser process and all child processes."""
+        self._closed = True
+        if self._monitor is not None:
+            self._monitor.kill(block=False)
+            self._monitor = None
         if self.browser_process is not None:
             logging.info(f"Terminating browser process {self.browser_process.pid}")
             if is_windows():

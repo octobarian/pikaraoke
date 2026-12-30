@@ -161,9 +161,11 @@ class TestBuildYtdlDownloadCommand:
             high_quality=high_quality,
         )
         tiers = cmd[cmd.index("-f") + 1].split("/")
-        assert tiers[1] == f"bestvideo[vcodec^=avc1][height<={height}]+bestaudio"
-        assert tiers[2] == f"best[ext!=webm][height<={height}][acodec!=none]"
-        assert tiers[3] == "best[ext!=webm][acodec!=none]"
+        assert tiers[0] == (
+            f"bestvideo[vcodec^=avc1][height<={height}][fps<=30]+bestaudio[ext=m4a]"
+        )
+        assert all("vcodec^=avc1" in tier for tier in tiers)
+        assert all("acodec!=none" not in tier for tier in tiers)
 
     @patch("pikaraoke.lib.youtube_dl.get_installed_js_runtime", return_value=None)
     def test_progress_templates(self, mock_js):

@@ -1207,6 +1207,7 @@ class Karaoke:
                         self.reset_now_playing()
 
                 self.playback_controller.end_if_overran()
+                self.playback_controller.end_if_stalled()
                 self.playback_controller.log_output()
                 self.handle_run_loop()
             except KeyboardInterrupt:

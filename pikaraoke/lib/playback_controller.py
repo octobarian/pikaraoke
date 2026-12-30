@@ -31,6 +31,11 @@ START_WATCHDOG_STALL_S = 15
 # test cannot - a blocked-autoplay client, or a tab that loaded but will not play.
 START_WATCHDOG_HARD_S = 45
 
+# Playback watchdog: how long the reported position may stay unchanged while the
+# song is nominally playing before the server ends it as stalled. Beacons arrive
+# once a second, so a frozen decoder/browser stops updating this within seconds.
+PLAYBACK_STALL_TIMEOUT_S = 15
+
 # A song ended before its final frame still counts as sung past this fraction of its
 # duration: skipping the outro once the singing is done is the karaoke norm.
 SUNG_FRACTION_THRESHOLD = 0.75
@@ -80,6 +85,8 @@ class PlaybackController:
     _start_watchdog_started_at: float | None = None
     _last_progress_at: float | None = None
     _last_progress_sig: tuple[int, int] | None = None
+    _last_position_at: float | None = None
+    _last_position_value: float | None = None
 
     def __init__(
         self,
@@ -251,6 +258,29 @@ class PlaybackController:
             logging.info(f"Song starting: {self.now_playing}")
             self.is_playing = True
             self._arm_deadline()
+            self._last_position_at = time.monotonic()
+            self._last_position_value = self.now_playing_position
+
+    def update_position(self, position: float, playback_id: str | None = None) -> None:
+        """Record a player position beacon and detect frozen playback."""
+        if playback_id is not None and playback_id != self.playback_id:
+            return
+        previous = self._last_position_value
+        self.now_playing_position = position
+        if previous is None or abs(position - previous) > 0.05:
+            self._last_position_at = time.monotonic()
+            self._last_position_value = position
+
+    def end_if_stalled(self) -> None:
+        """End a song whose reported playback position has stopped advancing."""
+        if not self.is_playing or self.is_paused:
+            return
+        if self._last_position_at is None:
+            self._last_position_at = time.monotonic()
+            return
+        if time.monotonic() - self._last_position_at > PLAYBACK_STALL_TIMEOUT_S:
+            logging.warning(f"Playback position stopped advancing for {self.now_playing}")
+            self.end_song("stalled", self.playback_id)
 
     def _arm_deadline(self) -> None:
         """Start the clock the server ends the song by if no player reports it.
@@ -277,6 +307,8 @@ class PlaybackController:
         """Play the current song again from the top, so its deadline starts over."""
         self.is_paused = False
         self._arm_deadline()
+        self._last_position_at = time.monotonic()
+        self._last_position_value = None
 
     def end_song(self, reason: str | None, playback_id: str | None) -> None:
         """End the current song and clean up resources.
@@ -382,6 +414,8 @@ class PlaybackController:
             if self._deadline is not None:
                 self._deadline += now - self._paused_at
             self._paused_at = None
+            self._last_position_at = now
+            self._last_position_value = None
 
     def get_now_playing(self) -> dict[str, str | int | float | bool | None]:
         """Get the current playback state.
@@ -431,6 +465,8 @@ class PlaybackController:
         self.now_playing_position = None
         self._deadline = None
         self._paused_at = None
+        self._last_position_at = None
+        self._last_position_value = None
 
     def log_output(self) -> None:
         """Log any pending FFmpeg output."""

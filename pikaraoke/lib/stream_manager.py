@@ -20,7 +20,7 @@ from pikaraoke.lib.background_video import (
 )
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.ffmpeg import build_ffmpeg_cmd
-from pikaraoke.lib.file_resolver import FileResolver, is_transcoding_required
+from pikaraoke.lib.file_resolver import FileResolver, delete_stream_files, is_transcoding_required
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.url_prefix import normalize_url_base_path
 
@@ -232,6 +232,8 @@ class StreamManager:
                 cdg_background_type=cdg_background_type,
             )
         else:
+            self.kill_ffmpeg()
+            delete_stream_files(str(fr.stream_uid))
             error_message = _("Failed to prepare stream")
             logging.error(error_message)
             return PlaybackResult(success=False, error=error_message)
@@ -301,6 +303,7 @@ class StreamManager:
             cdg_background_is_image,
         )
         self.ffmpeg_process = ffmpeg_cmd.run_async(pipe_stderr=True, pipe_stdin=True)
+        self._prioritize_playback(self.ffmpeg_process)
 
         # FFmpeg outputs to stderr - prevent blocking reads
         self.ffmpeg_log = Queue()
@@ -319,6 +322,7 @@ class StreamManager:
         transcode_max_retries = 2500  # ~2 minutes max
         is_transcoding_complete = False
         is_buffering_complete = False
+        loop_count = 0
 
         # Transcoding readiness polling loop
         while True:
@@ -329,6 +333,7 @@ class StreamManager:
                 exitcode = self.ffmpeg_process.poll()
                 if exitcode != 0:
                     logging.error(f"FFmpeg exited with code {exitcode}")
+                    self.kill_ffmpeg()
                     break
                 else:
                     is_transcoding_complete = True
@@ -345,14 +350,45 @@ class StreamManager:
             if is_buffering_complete:
                 break
 
+            # Stream files are written to a local directory; abort before a full
+            # disk/tmpfs takes the whole host down.
+            loop_count += 1
+            if loop_count % 20 == 0:
+                try:
+                    free = shutil.disk_usage(fr.tmp_dir).free
+                    if free < 100 * 1024 * 1024:
+                        logging.error(
+                            f"Aborting transcode: low disk space in {fr.tmp_dir} ({free} bytes free)"
+                        )
+                        self.kill_ffmpeg()
+                        break
+                except OSError:
+                    pass
+
             # Prevent infinite loop
             if transcode_max_retries <= 0:
                 logging.error("Max retries reached trying to play song")
+                self.kill_ffmpeg()
                 break
             transcode_max_retries -= 1
             time.sleep(0.05)
 
         return is_transcoding_complete, is_buffering_complete
+
+    @staticmethod
+    def _prioritize_playback(process: Any) -> None:
+        """Raise playback FFmpeg priority above background downloads."""
+        try:
+            import psutil
+            from pikaraoke.lib.get_platform import is_windows
+
+            child = psutil.Process(process.pid)
+            if is_windows():
+                child.nice(psutil.HIGH_PRIORITY_CLASS)
+            else:
+                child.nice(-5)
+        except (ImportError, OSError, AttributeError, NotImplementedError, TypeError):
+            pass
 
     def _check_hls_buffer(self, fr: FileResolver, buffer_size: int) -> bool:
         """Check if HLS buffer is ready for playback.
@@ -482,9 +518,14 @@ class StreamManager:
                 logging.debug("FFmpeg process terminated gracefully")
             except subprocess.TimeoutExpired:
                 logging.warning("FFmpeg did not terminate gracefully, forcing kill")
-                self.ffmpeg_process.kill()
-                self.ffmpeg_process.wait()
-                logging.debug("FFmpeg process force killed")
+                try:
+                    self.ffmpeg_process.kill()
+                    self.ffmpeg_process.wait(timeout=2)
+                    logging.debug("FFmpeg process force killed")
+                except subprocess.TimeoutExpired:
+                    logging.error("FFmpeg is unresponsive after SIGKILL; continuing without blocking")
+            except subprocess.SubprocessError:
+                pass
             except Exception as e:
                 logging.debug(f"FFmpeg termination exception: {e}")
             finally:

@@ -239,6 +239,7 @@ def setup_socket_events(socketio):
                 )
                 return
             k.playback_controller.now_playing_position = position
+            k.playback_controller.update_position(position, playback_id)
             socketio.emit("playback_position", position, include_self=False)
 
     @open_to_room("register_watcher")
