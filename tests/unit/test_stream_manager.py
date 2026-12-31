@@ -4,6 +4,7 @@ import subprocess
 from queue import Queue
 from unittest.mock import MagicMock, patch
 
+import psutil
 import pytest
 
 from pikaraoke.lib.preference_manager import PreferenceManager
@@ -361,6 +362,21 @@ class TestStreamManagerTranscodeFile:
         mock_cmd.run_async.return_value = mock_process
         mock_build_cmd.return_value = mock_cmd
         return mock_cmd, mock_process
+
+    @patch("psutil.Process")
+    @patch("pikaraoke.lib.stream_manager.Thread")
+    @patch("pikaraoke.lib.stream_manager.build_ffmpeg_cmd")
+    def test_priority_denied_still_buffers_hls(
+        self, mock_build_cmd, mock_thread, process, test_prefs
+    ):
+        sm = StreamManager(test_prefs)
+        self._make_mock_ffmpeg(mock_build_cmd, poll_return=None)
+        process.return_value.nice.side_effect = psutil.AccessDenied(pid=123)
+
+        with patch.object(sm, "_check_hls_buffer", return_value=True):
+            result = sm._transcode_file(self._make_mock_fr(), semitones=0, is_hls=True)
+        assert result == (False, True)
+        process.return_value.nice.assert_called_once()
 
     @patch("pikaraoke.lib.stream_manager.Thread")
     @patch("pikaraoke.lib.stream_manager.build_ffmpeg_cmd")

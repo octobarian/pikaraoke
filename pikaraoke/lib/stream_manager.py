@@ -13,6 +13,8 @@ from threading import Thread
 from typing import Any, Callable
 from urllib.parse import quote
 
+import psutil
+
 from pikaraoke.lib.background_video import (
     cdg_background_dir,
     pick_cdg_background,
@@ -21,6 +23,7 @@ from pikaraoke.lib.background_video import (
 from pikaraoke.lib.events import EventSystem
 from pikaraoke.lib.ffmpeg import build_ffmpeg_cmd
 from pikaraoke.lib.file_resolver import FileResolver, delete_stream_files, is_transcoding_required
+from pikaraoke.lib.get_platform import is_windows
 from pikaraoke.lib.preference_manager import PreferenceManager
 from pikaraoke.lib.url_prefix import normalize_url_base_path
 
@@ -379,16 +382,14 @@ class StreamManager:
     def _prioritize_playback(process: Any) -> None:
         """Raise playback FFmpeg priority above background downloads."""
         try:
-            import psutil
-            from pikaraoke.lib.get_platform import is_windows
-
             child = psutil.Process(process.pid)
             if is_windows():
                 child.nice(psutil.HIGH_PRIORITY_CLASS)
             else:
                 child.nice(-5)
-        except (ImportError, OSError, AttributeError, NotImplementedError, TypeError):
-            pass
+        except (psutil.Error, OSError, AttributeError, NotImplementedError, TypeError) as exc:
+            # Raising priority normally requires extra privileges on Linux.
+            logging.debug("Could not raise FFmpeg priority, continuing: %s", exc)
 
     def _check_hls_buffer(self, fr: FileResolver, buffer_size: int) -> bool:
         """Check if HLS buffer is ready for playback.

@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from pikaraoke.lib.ffmpeg import (
+    _video_sync_option,
     build_ffmpeg_cmd,
     get_ffmpeg_version,
     get_media_duration,
@@ -12,6 +13,14 @@ from pikaraoke.lib.ffmpeg import (
     is_transpose_enabled,
     supports_hardware_h264_encoding,
 )
+
+
+@pytest.mark.parametrize(
+    "help_text, expected", [(b"-vsync", "vsync"), (b"-vsync\n-fps_mode", "fps_mode")]
+)
+def test_video_sync_option(help_text, expected):
+    with patch("subprocess.check_output", return_value=help_text):
+        assert _video_sync_option.__wrapped__() == expected
 
 
 class TestGetFfmpegVersion:

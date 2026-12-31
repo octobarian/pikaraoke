@@ -7,6 +7,7 @@ import logging
 import platform
 import subprocess
 import time
+from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
 import ffmpeg
@@ -165,6 +166,19 @@ def _composite_cdg_over_background(cdg: Any, background: Any) -> Any:
     rim = ffmpeg.filter([rim_src.filter("lutrgb", r=0, g=0, b=0), mask], "alphamerge")
     outlined = ffmpeg.overlay(rim, glyphs).filter("scale", -1, 1080, flags="neighbor")
     return ffmpeg.overlay(background, outlined, x="(W-w)/2", y="(H-h)/2")
+
+
+@lru_cache(maxsize=1)
+def _video_sync_option() -> str:
+    """Older FFmpeg builds only support the global -vsync option."""
+    try:
+        help_text = subprocess.check_output(
+            ["ffmpeg", "-hide_banner", "-h", "full"], stderr=subprocess.STDOUT, timeout=5
+        )
+    except (OSError, subprocess.SubprocessError):
+        logging.debug("Could not probe FFmpeg video sync options", exc_info=True)
+        return "fps_mode"
+    return "fps_mode" if b"-fps_mode" in help_text else "vsync"
 
 
 def build_ffmpeg_cmd(
@@ -337,7 +351,7 @@ def build_ffmpeg_cmd(
         # there rather than silently ignored.
         hls_segment_seconds = 3
         extra_opts = {
-            "fps_mode": "cfr",
+            _video_sync_option(): "cfr",
             "avoid_negative_ts": "make_zero",
         }
         if vcodec != "copy":
